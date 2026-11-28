@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "DESTHC.extension_assignment",
+    "DESTHC.uniform_iff",
+    "DESTHC.HC_model",
+    "DESTHC.closed_natural_correct",
+    "DESTHC.closed_induction_correct",
+    "DESTHC.closed_satisfies_iff_original",
+    "DESTHC.HC_satisfies",
+    "DESTHC.HC_consistent",
+    "DESTHC.HC_satisfiesTI",
+    "DESTHC.HC_consistentTI",
+    "DESTHC.audit_same_model",
+    "DESTHC.audit_set_codes"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
