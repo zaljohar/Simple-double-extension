@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-lean --version
-lake --version
-# Compile the exact standalone project, then independently elaborate the endpoint.
-lake build 2>&1 | tee build.log
-lake env lean --trust=0 DEST/HCModel.lean 2>&1 | tee axiom-audit.log
-if grep -Eq 'sorryAx|declaration uses .sorry.' build.log axiom-audit.log; then
-  echo 'Unexpected sorryAx in proof dependency audit' >&2
+# Reject admitted proofs and custom axioms in the project source.
+if grep -En '\b(sorry|admit|sorryAx)\b|^[[:space:]]*(axiom|constant)[[:space:]]' DEST.lean DEST/*.lean Solution.lean VerificationAudit.lean; then
+  echo 'Forbidden proof placeholder or custom axiom found.' >&2
   exit 1
 fi
+lake build DEST Solution
+{ lake env lean --trust=0 DEST/Audit.lean && lake env lean --trust=0 VerificationAudit.lean; } 2>&1 | tee axiom-audit.log
+python3 scripts/audit.py axiom-audit.log
