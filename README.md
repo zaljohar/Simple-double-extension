@@ -1,87 +1,130 @@
-# Double Extension Set Theory: the hereditarily countable model
+> **DEST + UV + UP + UC₂, verified V3.** Lean 4.36.0 accepted the unconditional rank-frame, model existence, and syntactic consistency theorems. All five locks and seven semantic audits passed. See [RANK_FRAME_V3_STATUS.md](RANK_FRAME_V3_STATUS.md) for the checked scope and reproduction commands.
 
-**Verification status.** The corrected sources passed the Lean 4.36.0 build at trust level zero, all five verification locks, and semantic audits S1–S7. The solution exports depend on the Lean axioms `propext`, `Classical.choice`, and `Quot.sound`.
+# Combined DEST extension: omega, SU1, Zermelo, and Z2 strength
 
-This standalone project implements the direct ZFC construction of a model of original DEST + TI₁, with every variable ranging over the hereditarily countable sets. It contains the theory itself, both the first-order syntax and the semantic and closed-sentence specifications, plus an explicit classical proof calculus and soundness. It does not import the old DEST model construction, its elementary hulls, the finite-reflection proof, or its consistency-strength endpoints. The inherited theory/logic files are copied from the supplied DEST-Z2-Conditional-Kernel-Verified archive; the five `HC*.lean` files are new.
+`DESTExact.z2_equiconsistency` proves the equivalence of Henkin model existence
+for full second-order arithmetic, corrected DEST, and corrected DEST with
+first-membership set induction. Its two hypotheses are Friedman's restriction
+and the Kanovei–Lyubetsky constructible interpretation.
 
-## 1. The theory
+- [FOCUSED_PROOF.md](FOCUSED_PROOF.md): omega, SU1+TI1, hereditarily uniform Zermelo domain.
+- [EXACT_STRENGTH_ARGUMENT.md](EXACT_STRENGTH_ARGUMENT.md): mathematical argument for equiconsistency with Z2 (without SU), using published reductions.
+- [STRENGTH_AUDIT.md](STRENGTH_AUDIT.md): scope of the conditional theorem and the independent checks.
+- [FOCUSED_AUDIT.md](FOCUSED_AUDIT.md): the three focused checks.
+- [WEAK_METATHEORY.md](WEAK_METATHEORY.md): the fixed-fragment construction in the powerset-free constructible cut.
 
-The language has equality and two binary relations, ∈₁ and ∈₂. Write
+The verification workflow checks 52 theorem targets, including the internal
+construction of finite fragments and the conditional equivalence.
 
-- `U(a)` for ∀x (x ∈₁ a ↔ x ∈₂ a).
-- `Z(z)` for ∀x ¬(x ∈₁ z).
-- `S(a,b)` for ∀x (x ∈₁ b ↔ (x=a ∨ x ∈₁ a)).
-- `Ind(z,t)` for z ∈₁ t ∧ ∀a ∈₁ t ∃b ∈₁ t S(a,b).
-- `N_z(a)` for ∀t (Ind(z,t) → a ∈₁ t).
+---
 
-The original axioms are:
+# Double Extension Set Theory (DEST) — semantic and five-lock verification
 
-1. **First Extensionality:** ∀a,b ((∀x (x ∈₁ a ↔ x ∈₁ b)) → a=b).
-2. **Second Extensionality:** the analogous axiom for ∈₂.
-3. **Comprehension scheme:** for each first-language formula φ(x,p), with finitely many arbitrary free parameters p, ∀p ∃a ∀x (x ∈₂ a ↔ φ(x,p)). Uniqueness follows from second extensionality.
-4. **Uniformity scheme:** for each such φ, if all parameters p are uniform, a has second extension φ, and a is not a second-member of itself, then U(a).
-5. **Natural-number induction scheme:** for each full-language formula ψ(a,p), with arbitrary parameters, if Z(z), ψ(z,p), and ∀a,b ((N_z(a) ∧ S(a,b) ∧ ψ(a,p)) → ψ(b,p)), then ∀a (N_z(a) → ψ(a,p)).
+Lean 4 formalization draft of the corrected double-extension theory and its
+well-founded first-membership model. Pinned to Lean/mathlib v4.36.0 for the five-lock verification tools.
 
-There is no Infinity axiom, no uniform subsethood axiom, and no universal-uniformity axiom. The strengthened theory also has:
+The repaired project builds in Lean and Mathlib v4.36.0 with `--trust=0`.
+The axiom audit allows `propext`, `Classical.choice`, and `Quot.sound`.
+See [the verification result](five-lock-evidence/PASS.txt) for the replay verdict.
 
-6. **TI₁ (first-membership set induction):** for every full-language formula ψ(a,p), if ∀a ((∀y ∈₁ a ψ(y,p)) → ψ(a,p)), then ∀a ψ(a,p).
+## Main theorem
 
-The formal specification is `DEST/OriginalSpecification.lean` (`DESTOriginal.Original`, `DESTOriginal.TI1`), and the original closed axioms are in `DEST/OriginalClosedSpecification.lean` (`DESTOriginalClosed.Axiom`). `DESTHC.AxiomTI` adds only TI₁ to those original closed axioms.
+`DEST.exists_DEST_model` in `DEST/Model.lean`:
 
-## 2. Mathematical proof
+```lean
+∃ r : Carrier → Carrier → Prop,
+  IsDEST r ∧ WellFounded mem₁ ∧ Uniform r omegaObj ∧
+    ∀ n : ℕ, Uniform r (numeral n)
+```
 
-In ZFC take H = H_{ω₁}. Each countable subset of H is an element of H. The domain H itself is uncountable: otherwise it would contain itself. Define U₀ = ω ∪ {ω}, U_{n+1} = dcl^H(U_n), and U = ⋃ₙ Uₙ. The hull is countable, contains the numerals and ω, and is closed under unique first-language definability with its own parameters. It is itself an HC set.
+`IsDEST` asserts first and second extensionality, comprehension for every
+first-language formula and every finite parameter list, and uniformity for
+comprehension with uniform parameters when the result is not a second-member
+of itself. The second relation `r` is unrestricted except by these axioms.
+`Uniform r a` means `∀ y, mem₁ y a ↔ r y a`. The syntax uses de Bruijn indices,
+so the self-substitution in the corrected principle has no variable capture.
+Quantifiers range over the actual carrier M, and atoms use actual first
+membership. The finite-list semantics totalizes ill-scoped atoms to false;
+every ordinary well-scoped first-order formula is covered by the grammar
+(equality, membership, false, implication, universal quantification).
 
-Let D be all first-language definable subsets of H with arbitrary finite parameters from H. This is a set, by the definable satisfaction relation for the set-sized structure H and Separation (or Replacement on formula/parameter codes). Its cardinality equals |H|: the code family has size |H|, and a ↦ {x ∈ H : x ∈ a} is injective into D by transitivity. Protected extensions (those definable from U) form a countable family.
+Separate theorems establish the natural-number structure and induction:
+`omega_exact`, `omega_inductive`, `omega_least_inductive`, `numeral_injective`,
+`natural_induction`, and `full_set_induction`. The latter works for arbitrary
+predicates on the carrier, including interpretations of formulas using both
+membership relations. It is not induction on the second membership relation.
 
-For a protected E that has a first representative a, the formula ∀x(x ∈ a ↔ φ(x,p)) uniquely defines a from the same parameters, so a ∈ U. If E has no first representative, it is uncountable, by closure of H under countable subsets. Select distinct representatives r(E) ∈ E\U for those protected extensions, by countable recursion. Thus all protected extensions are assigned injectively to a countable domain block B, containing U.
+## Organization
 
-Complete the assignment on the remaining objects and extensions, whose cardinalities are still |H|. This implementation uses the following equivalent method instead of the original prose's fixed-point permutation. The injection from the unassigned objects to the unassigned extensions is a ↦ {a}; these singletons are unprotected, and {a} cannot be a's first extension by Foundation. In the reverse direction use the equality of cardinals and |X×X|=|X| for the remaining object set X. For each remaining extension choose between two disjoint candidates in X; at most one is forbidden by first extensionality. Restricted Cantor–Bernstein produces a bijection using only these allowed edges. Thus the completed F has F(a)=a (as extensions) exactly on U, and every protected extension whose representative is outside U contains its representative.
+- `DEST/Syntax.lean`: first-language syntax and semantics, shared with the challenge.
+- `DEST/Hull.lean`: countable witness hulls,
+  elementarity, ambient representation of countable collections, and fresh points.
+- `DEST/Matching.lean`: general countable back-and-forth lemma, proved by finite
+  matching extensions and a union of a nested sequence.
+- `DEST/Model.lean`: two hulls U ⊆ M, protected extensions, fixed/free extensions,
+  matching, construction of second membership, verification, and induction.
+- `DEST/Audit.lean`: explicit axiom reports for the main theorems.
+- `PROOF.md`: mathematical proof, including the ordinary ZFC interpretation.
 
-Define x ∈₁ a iff x ∈ a, and x ∈₂ a iff x ∈ F(a). First extensionality follows from transitivity, second from injectivity of F, comprehension from its surjectivity. For uniformity, a protected extension either has a uniform first representative or its chosen representative is a second-member of itself. Ordinary natural numbers and ω supply relational natural-number induction, for both-language formulas. First membership is well-founded, proving TI₁.
+## Run on GitHub
 
-Since the construction is a ZFC theorem, carrying it out inside the constructible universe L gives the ordinary external relative consistency implication Con(ZF) ⇒ Con(DEST + TI₁). The Lean endpoint proves model existence and no derivation of falsity in the declared DEST calculus in Lean's classical metatheory. It does not separately formalize an arithmetized proof-theoretic reduction from ZF, or a formal construction of L inside an arbitrary model of ZF. No exact Z₂ consistency-strength claim is made in this project.
+1. Extract the full archive into the root of your repository and commit all files,
+   including `.github/workflows/verify.yml`.
+2. Open **Actions → DEST five-lock verification**. It runs on push and pull request;
+   it may also be launched manually.
+3. Inspect the standard build, axiom report, semantic audit and five locks. Download the
+   `DEST-five-lock-verification-evidence` artifact. A successful run must include
+   `PASS.txt`, `verdict.tsv`, `semantic-verdict.tsv`, comparator and individual kernel logs, the three
+   NDJSON exports, and SHA-256 checksums. A failed run does not get a PASS marker.
+4. The challenge fixture is deliberately incomplete: it states the obligation but
+   is not proof code. Only `Challenge.lean` may contain its statement-fixture placeholders;
+   it is never imported by `Solution.lean`. The solution source scan and axiom
+   audit disallow proof holes and nonstandard axioms.
 
-## 3. Source map and endpoints
+Locally (Linux, with elan and bubblewrap installed):
 
-| File | Role |
-|---|---|
-| `DEST/ReferenceTheory.lean` | Actual indexed formula syntax, evaluation, closed formulas. |
-| `DEST/ReferenceLogic.lean` | Classical first-order proof calculus with equality and soundness. |
-| `DEST/OriginalSpecification.lean` | Exact semantic DEST and TI₁ schemes. |
-| `DEST/OriginalClosedSpecification.lean` | Exact original closed-sentence axioms. |
-| `DEST/HCDomain.lean` | HC domain, transitivity, countable extension closure, uncountability, natural numbers. |
-| `DEST/HCDefinitions.lean` | U stages, unique definability closure, D, protected countability and cardinality. |
-| `DEST/HCSetCodes.lean` | Pointed countable membership graph coding, smallness, actual ambient ZFSet representatives Hset, Uset and Dset. |
-| `DEST/HCMatching.lean` | Countable protected assignment, cardinal complements and restricted Cantor–Bernstein. |
-| `DEST/HCSpecification.lean` | Second membership and the closed theory with first-membership induction. |
-| `DEST/HCModel.lean` | F, both memberships, all axioms and syntactic consistency. |
-| `VerificationAudit.lean` | One model satisfying both presentations of the theory, actual set codes, and axiom reports. |
-
-Main endpoints (namespace `DESTHC`):
-
-- `countable_ext`, `H_uncountable`, `U_countable`, `U_unique`, `D_card`.
-- `Hset`, `mem_Hset`, `Uset_H`, `Dset`, `mem_Dset` (actual ambient set codes).
-- `extension_assignment` (a genuine equivalence `Carrier ≃ Reservoir`, including fixed-point and protected self-membership rules).
-- `HC_model` (a model of original DEST + TI₁ on this exact carrier).
-- `HC_satisfiesTI` (closed-sentence satisfaction).
-- `HC_consistentTI` (no derivation of falsity in the declared calculus).
-
-`HCDefinitions` uses the existing countable raw first-language syntax with a false totalization of out-of-range atoms. Each such finite code is equivalent to a well-scoped first-order formula (replace out-of-scope atoms by falsity); every actual indexed formula is covered by the supplied syntax translation. `repCode` explicitly constructs the unique first-representative formula using capture-avoiding renaming. No arbitrary Lean predicate is substituted for first-language comprehension. The ordinary well-foundedness and natural induction arguments are stronger than their schema instances.
-
-## 4. Build and audit
-
-The project pins Lean 4.36.0 and mathlib commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. On Linux with the pinned toolchain, Git, Python 3, and Bubblewrap, run
-
-```bash
+```sh
+lake update
 lake exe cache get
 bash scripts/five-lock.sh
 ```
 
-The full run records its verdicts, axiom audit, and proof exports in `five-lock-evidence/`. The GitHub Actions workflow runs the native build and endpoint check using `scripts/verify.sh`.
+The comparator uses all five bundled checker implementations plus Lean's default
+kernel; the workflow also invokes the external checkers directly on the exact
+same focused export. The only allowed foundational axioms are `propext`,
+`Classical.choice`, and `Quot.sound`. See `VERIFICATION.md` for exact scope,
+trust assumptions, and the frozen challenge statement.
 
-The Comparator fixture `Challenge.lean` contains expected statements with placeholder bodies. The proof target `Solution.lean` imports only the audited Lean development. Comparator compares ten theorem statements from the uploaded HC proof and two audit statements covering the common model and its ambient set codes. The specification hashes also freeze the first-order language and axioms.
+## Meaning of relative consistency
 
-The run retried Bubblewrap inside a separately created private network namespace because the workspace blocked its loopback setup. The replay kept Comparator's filesystem and process isolation. Each direct replay then checked the same solution export.
+The theorem is a semantic model-existence result in Lean's foundations, using
+mathlib's `ZFSet` type. It does not encode ZFC's proof calculus or prove a
+literal statement about arithmetic consistency predicates. The same construction
+works in ordinary ZFC with the set-sized ambient V_{omega_1}, as explained in
+`PROOF.md`. That is the mathematical relative-consistency argument. The precise
+arithmetization of `Con(ZFC) → Con(DEST)` is not part of this draft.
 
-The uploaded proof needed Lean elaboration repairs in cardinal monotonicity, the well-founded induction motive, the subtype projection, and the dependent conditional in the assignment. The main conclusions are a model of original DEST with first-membership induction on the full hereditarily countable carrier and syntactic consistency in the declared calculus.
+## Independent semantic audit
+
+Read `SEMANTIC_AUDIT.md` before treating a green run as evidence of fidelity to
+DEST. The new files `DEST/ReferenceTheory.lean`, `DEST/ReferenceLogic.lean`, and
+`DEST/SemanticAudit.lean` formalize a separate closed-sentence reference theory,
+translation from every permitted formula, interpretation in the same model,
+induction and a syntactic soundness bridge. `Solution.lean` adds three audited
+endpoints without changing the original mathematical construction. Comparator
+checks the frozen endpoint statements and all five locks replay their proof export.
+The semantic report is mandatory, but natural-language specification review and
+the external ZFC-relative interpretation remain human mathematical tasks.
+
+### Fixed fragments in the weak set model
+
+`DESTSet.finite_fragment_inside` constructs a finite-fragment model over the
+internal natural numbers of an arbitrary weak set model with the stated
+constructible-cut resources. It returns both the carrier and the graph of
+second membership as sets of that model. `DESTSet.reference_model_from_set_model` uses
+first-order compactness to obtain the full model. The same argument can retain
+a fixed first-membership sentence true in the weak set model.
+
+## Rank-frame V3
+
+The proof of `DESTUC.rankFramesExist` uses finite reflection and a countable quotient of selected functions. It supplies the hypothesis of the earlier conditional theorems. [RANK_FRAME_V3_PROOF.md](RANK_FRAME_V3_PROOF.md) describes the construction. The [V3 verification record](RANK_FRAME_V3_STATUS.md) describes the two unconditional Lean endpoints and the checks on their dependencies. The UC and V2 progress files are records of earlier versions.

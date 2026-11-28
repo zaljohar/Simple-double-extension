@@ -1,0 +1,20 @@
+{
+  "challenge_module": "UCChallenge",
+  "solution_module": "UCSolution",
+  "theorem_names": [
+    "DESTUC.uv_correct",
+    "DESTUC.up_correct",
+    "DESTUC.uc2_correct",
+    "DESTUC.satisfies_iff_theory",
+    "DESTUC.finite_assignment_range",
+    "DESTUC.standard_induction",
+    "DESTUC.fragment_model_of_data",
+    "DESTUC.consistent_of_rank_frames",
+    "DESTUC.model_of_rank_frames"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
