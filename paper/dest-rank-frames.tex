@@ -1,0 +1,828 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[hmargin=1.12in,vmargin=1.03in]{geometry}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{5}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\setlength{\emergencystretch}{2em}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Models of double extension set theory with uniform universe, power, and collection},
+  pdfauthor={Zuhair Al-Johar},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Models of double extension set theory with uniform universe,
+power, and collection}
+\author{Zuhair Al-Johar\footnote{University of Baghdad.}}
+\date{28 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Double extension set theory assigns two extensional membership relations
+to a common domain. We prove model existence and syntactic consistency
+for the theory with first-language comprehension, corrected uniformity,
+and full-language relational natural induction, together with a uniform
+universal object, powersets of uniform objects, and uniformity of every
+object whose second extension consists of uniform objects. For each
+finite list of comprehension and uniformity formulas, we construct a
+countable fragment model with standard natural numbers. A countable
+family of selected functions on an uncountable well-order yields a
+restricted ultrapower in which a sequence of reflecting stages descends
+while the natural numbers remain standard. The cut below those stages
+and a back-and-forth assignment of second extensions give the fragment
+models. Compactness gives a model of the entire theory. We identify the
+corresponding Lean 4 declarations and the scope of the supplied
+verification record.
+\end{abstract}
+
+\section{Introduction}\label{introduction}
+
+A comprehension scheme can assign every first-language definable
+collection a second extension without requiring that it already be the
+first extension of any object. The interaction between those extensions
+is constrained by \emph{uniformity}, the equality of an object's two
+extensions. We study three additional requirements on uniform objects.
+The entire domain must be the extension of a uniform object.
+First-membership subsethood of a uniform object must define the
+extension of a uniform object. Finally, if every second member of an
+object is uniform, the object itself must be uniform.
+
+The first and third requirements impose different conditions on the
+construction. A uniform universal object has every object as a first
+member, including itself. At the same time, a second extension contained
+in the class of uniform objects must already be represented by a uniform
+object. We meet both conditions by choosing the uniform objects through
+a rank cut and choosing the available second extensions through a
+countable family. Rank here is auxiliary. First membership is a
+modification of ordinary membership, and a universal first extension is
+allowed at low rank.
+
+The source archive also contains a base-theory argument over the
+hereditarily countable sets, where the first extension is ordinary
+membership. The shift in Section 3 accommodates the universal object
+required by UV. The rank cut provides the closure under first-membership
+powersets and second extensions required by UP and \(\mathrm{UC}_2\).
+
+The proof uses the finite-formula ideas of reflection, the ultrafilter
+truth lemma of Łoś, and first-order compactness. For background on
+reflection and cumulative hierarchies see {[}3{]}, and for ultraproducts
+and compactness see {[}1, 4{]}. We prove the reflection and restricted
+transfer steps needed here. The construction follows the V3 Lean source
+{[}5{]}. It first fixes a countable family of functions closed under the
+required witnesses and support refinements. Only then does it choose the
+ultrafilter, using an enumeration of that family. This order allows the
+support refinements to control the natural-number values of every
+selected function.
+
+\textbf{Theorem 1.} Let \(T\) be the theory specified in Section 2. For
+each finite list \(Q\) of first-language formulas with a distinguished
+variable, the fragment of \(T\) restricting comprehension and corrected
+uniformity to \(Q\) has a countable model with standard first-membership
+natural numbers. The fragment retains every instance of natural
+induction and all three added axioms. The full theory \(T\) has a model,
+and its closed axioms do not derive falsity in the reference Hilbert
+calculus.
+
+We work in ZFC for the mathematical exposition. Section 7 describes the
+formal statements in Lean {[}2{]} and the verification record.
+
+\section{The two-membership theory}\label{the-two-membership-theory}
+
+Use first-order logic with equality and two binary predicates \(m\) and
+\(r\). The variables range over a common nonempty domain \(X\). Write \[
+ M(a)=\{x\in X:m(x,a)\},\qquad F(a)=\{x\in X:r(x,a)\}.
+\] Write \(U(a)\) for \(M(a)=F(a)\) and \(b\subseteq_m a\) for
+\(M(b)\subseteq M(a)\). These are formula abbreviations. A
+first-language formula uses equality and \(m\). All schemes below are
+universally closed over their free parameters. A displayed
+\(\varphi(x,\bar p)\) may have any finite list of parameter variables,
+including an empty list.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{First and second extensionality.} Each of \(M\) and \(F\) is
+  injective.
+\item
+  \textbf{Comprehension.} For each first-language \(\varphi(x,\bar p)\),
+  there is an \(a\) with
+  \(\forall x\,(r(x,a)\leftrightarrow\varphi(x,\bar p))\).
+\item
+  \textbf{Corrected uniformity.} For each first-language
+  \(\varphi(x,\bar p)\), assume every entry of \(\bar p\) is uniform,
+  \(\forall x\,(r(x,a)\leftrightarrow\varphi(x,\bar p))\), and
+  \(\neg\varphi(a,\bar p)\). Then \(U(a)\) holds.
+\item
+  \textbf{Natural induction.} Let \(Z(z)\) abbreviate
+  \(M(z)=\varnothing\) and \(S(a,b)\) abbreviate \(M(b)=M(a)\cup\{a\}\).
+  An object \(c\) is inductive over \(z\) if \(m(z,c)\) and every
+  \(a\in M(c)\) has an \(S\)-successor in \(M(c)\). Let \(N_z(a)\) say
+  that \(a\) is a first member of every object inductive over \(z\). For
+  each full-language \(\psi(x,\bar p)\) the scheme is \[
+  \begin{aligned}
+  \bigl[\,Z(z)\land\psi(z,\bar p)\ \land
+     &\forall a\,\forall b\,
+      ((N_z(a)\land S(a,b)\land\psi(a,\bar p))
+         \to\psi(b,\bar p))\,\bigr]\\
+     &\to\forall a\,(N_z(a)\to\psi(a,\bar p)).
+  \end{aligned}
+  \] The axiom is conditional on \(Z(z)\). The definition of \(N_z\)
+  uses a universal quantifier over inductive objects, and the theory
+  includes no separate Infinity axiom.
+\end{enumerate}
+
+Add the following sentences: \[
+\begin{aligned}
+\mathrm{UV}\quad &\exists v\,(U(v)\land\forall x\,r(x,v)),\\
+\mathrm{UP}\quad &\forall a\,\bigl(U(a)\to
+   \exists b\,(U(b)\land\forall x\,(r(x,b)\leftrightarrow x\subseteq_m a))\bigr),\\
+\mathrm{UC}_2\quad &\forall a\,\bigl((\forall x\,(r(x,a)\to U(x)))\to U(a)\bigr).
+\end{aligned}
+\] In UP, the predicate defining the second extension uses
+first-membership subsethood. In \(\mathrm{UC}_2\), \(a\) ranges over the
+entire domain. In particular, its antecedent holds when \(F(a)\) is
+empty. In a model of UV, \(m(v,v)\) holds, so first membership is
+ill-founded.
+
+For a finite list \(Q\), write \(T_Q\) for the fragment in Theorem 1. In
+the formalization, \(Q\) can contain formulas using either symbol. Only
+first-language entries yield comprehension or uniformity axioms. We
+allow both symbols in the construction by evaluating both as the
+preliminary relation \(m\) until \(r\) is defined. Each formula in \(Q\)
+has a distinguished variable and finitely many parameter variables. For
+such a formula \(q\), let \(E_q(\bar p)\) denote its unary extension in
+the preliminary structure.
+
+\section{The shifted hierarchy and
+reflection}\label{the-shifted-hierarchy-and-reflection}
+
+\subsection{The preliminary relation}\label{the-preliminary-relation}
+
+In the cumulative hierarchy of the ambient set theory let
+\(c_n=\omega+n+1\) for \(n\in\mathbb N\). Fix the low ordinal \(\ell\)
+to be the maximum of the rank of \(\{c_n:n\in\mathbb N\}\) and
+\(\operatorname{rank}(\omega)+1\). All markers, the finite ordinals, and
+\(\omega\) have rank below \(\ell\). Define a single relation \(\mu\) on
+the ambient sets by \[
+ \mu(x,a)\ \longleftrightarrow\
+ \begin{cases}
+ \text{true} & a=c_0,\\
+ x\in c_n & a=c_{n+1},\\
+ x\in a & a\notin\{c_n:n\in\mathbb N\}.
+ \end{cases}
+\] For \(\ell<\lambda\), put \(H=V_\lambda\) and restrict \(\mu\) to
+\(H\). Its extension map \(G_\lambda\) has values \(H\) at \(c_0\),
+\(c_n\) at \(c_{n+1}\), and \(a\) at each other \(a\in H\). All those
+values are subsets of \(H\). The inverse on \(H\cup\{H\}\) sends \(H\)
+to \(c_0\), \(c_n\) to \(c_{n+1}\), and each other set to itself. Hence
+first extensionality holds. Here and below, the ordinary extension sort
+at \(H\) is the external \(\mathcal P(H)\).
+
+Write \(\rho\) for ordinary rank. If \(a\ne c_0\), the rank of
+\(G_\lambda(a)\) is at most \(\max(\rho(a),\ell)\). In particular a
+first member of \(a\) has rank at most this bound. Furthermore
+\(G_\lambda(b)\subseteq G_\lambda(a)\) implies
+\(\rho(b)\le\max(\rho(a),\ell)\) for \(a\ne c_0\). Indeed markers \(b\)
+already have low rank, and for other \(b\) use rank monotonicity under
+ordinary inclusion on \(b=G_\lambda(b)\). If \(B\subseteq H\) and
+\(\rho(x)<d\) for all \(x\in B\), where \(d<\lambda\), then
+\(\rho(B)\le d\). The representative of \(B\) under \(G_\lambda\) is
+\(B\) itself or, in the marker case, the next marker. Its rank is at
+most \(\max(d,\ell)\). The object \(V_d\) has rank \(d\) and belongs to
+\(H\) whenever \(d<\lambda\). The finite ordinals and \(\omega\) have
+their usual first extensions.
+
+\subsection{Reflecting stages}\label{reflecting-stages}
+
+For each \(q\in Q\) include the two formulas \[
+ A_q(a,\bar p)\ \equiv\ \forall x\,(\mu(x,a)\leftrightarrow q(x,\bar p)),
+ \qquad \exists a\,A_q(a,\bar p),
+\] with both membership symbols of \(q\) interpreted by \(\mu\). Their
+interpretations depend on the domain of quantification. The Lean
+representative formula uses the second membership symbol for its
+left-hand atom. Interpreting both symbols by \(\mu\) gives exactly the
+displayed formula. To get absoluteness between a rank stage and the
+ambient interpretation, write the formulas using falsity, implication,
+and universal quantification, in addition to atoms. For each universal
+subformula, require the rank stage to contain a counterexample whenever
+that universal formula is false in the ambient interpretation with
+parameters in the stage. A stage satisfying these finitely many
+requirements agrees with the ambient interpretation on both displayed
+formulas. The proof is induction on subformulas. For the universal step,
+an ambient counterexample is available in the stage, and an ambient
+universal truth holds at every element of the stage by the induction
+hypothesis.
+
+There is such a limit stage above any given ordinal. Start above that
+ordinal and \(\ell\). At each step, for each of the finitely many
+universal subformulas and each tuple in the current stage for which it
+is false, take the least rank of a counterexample. The ranks so obtained
+form a set by Replacement since each formula is fixed and \(\mu\) is
+definable. Choose the next ordinal strictly above the current ordinal
+and all these ranks. At the supremum of the resulting
+\(\omega\)-sequence, any finite tuple appears at some step and its
+requisite counterexample appears by the next step. Each counterexample
+of the chosen rank is in that next stage. This proof uses a finite
+family of satisfaction conditions on the ambient universe.
+
+Let \(I=\mathcal P(\mathbb N)\) with a chosen well-order. By recursion
+along \(I\), choose reflecting limits \(\beta(i)>\ell\) with each
+\(\beta(i)\) strictly above all previous values. Choose a reflecting
+limit \(\lambda\) above the entire sequence. Use \(H=V_\lambda\). Then
+\[
+ \bar p\in V_{\beta(i)}^{\,k}\ \land\ G_\lambda(a)=E_q(\bar p)
+ \quad\Longrightarrow\quad
+ \rho(a)<\beta(i),\qquad q\in Q,
+\] where \(k\) is the number of parameter variables. To see this,
+reflect the existential formula from \(V_\lambda\) through the ambient
+interpretation to \(V_{\beta(i)}\). Take a witness \(b\) there. Reflect
+\(A_q(b,\bar p)\) back to \(V_\lambda\). Injectivity of \(G_\lambda\)
+yields \(a=b\). Both formulas thus play a role even when the unary
+extension under consideration has parameters of low rank.
+
+\section{Selected functions and the
+quotient}\label{selected-functions-and-the-quotient}
+
+\subsection{The countable family}\label{the-countable-family}
+
+Use the object sort \(H\), the rank sort of ambient ordinals (one may
+take the ordinals \(\le\lambda\) here), and the extension sort
+\(\mathcal P(H)\). A workspace is a tuple \[
+ (f,d,B,S,h)\in H^I\times(\lambda+1)^I\times\mathcal P(H)^I
+                  \times\mathcal P(I)\times I^I.
+\] The coordinates are an object-valued function, an ordinal-valued
+function, a subset-valued function, a support and an index-valued
+function. Take countably many seeds with constant object coordinates
+\(c_0,\omega,n\) for all \(n\in\mathbb N\), with constant rank
+coordinates providing \(\lambda,\ell\), and with \(\varnothing\) as the
+constant extension coordinate, \(I\) as support, and \(\mathrm{id}_I\)
+as index map. Each operation below acts on a finite tuple of workspaces.
+Pointwise operations return the indicated function in its appropriate
+coordinate and may use seed values in the other coordinates.
+
+\begin{itemize}
+\tightlist
+\item
+  For an object function, form pointwise its rank, first extension,
+  singleton, and the extension of all first-membership subsets of its
+  value.
+\item
+  From a rank function \(d\), choose pointwise an object of rank at
+  least \(d\), or choose pointwise a rank strictly between \(d\) and
+  \(\lambda\), respectively, where the required witness exists.
+\item
+  From extension and rank functions \(B,d\), choose pointwise a first
+  representative of \(B\) of rank at most \(\max(d,\ell)\), where one
+  exists. Also include the operation choosing a member of \(B\) of rank
+  at least \(d\), where one exists.
+\item
+  For two object functions choose pointwise a witness to unequal first
+  extensions, or a member of the first extension of the first value
+  missing from the first extension of the second value, respectively,
+  where possible.
+\item
+  For every formula with a distinguished variable and a finite parameter
+  context, take the operation forming its pointwise unary extension, and
+  the operation choosing a pointwise counterexample to its universal
+  closure in the distinguished variable when one exists. Evaluate both
+  relation symbols by the restriction of \(\mu\).
+\item
+  Include the two operations on supports described below and the
+  operation sending \(h\) to the rank function \(\beta\circ h\).
+\end{itemize}
+
+Fix choices for all witnesses, using a default object or rank whenever
+the witness condition fails. The rank choices above can be confined to
+\(\lambda+1\). The two support operations leave the input state
+unchanged when their hypotheses fail. Thus the operations are total.
+There are countably many of them, including those indexed by formulas in
+finite contexts. Closing the seeds under the operations gives a
+countable family. Indeed, iterate adjoining all results of each
+operation on tuples from the previous step, and take the union of the
+stages. Every step adds at most countably many results, and every finite
+tuple in the union appears together at a finite step. Enumerate the
+resulting family by \(\mathbb N\) and denote the object, rank and
+extension coordinates of code \(k\) by \(f_k,d_k,B_k\).
+
+\subsection{The supports and
+ultrafilter}\label{the-supports-and-ultrafilter}
+
+For \(f:I\to H\), let \(\nu_f(i)\) be the index of the numeral \(f(i)\)
+when \(f(i)\in\omega\), and let it be \(0\) otherwise. The first support
+operation takes a state \((S,h)\) with \(S\) uncountable and a workspace
+with object function \(f\). It replaces \(S\) by an uncountable fiber of
+\(\nu_f\) on \(S\) and retains \(h\). Such a fiber exists since a
+countable union of countable sets is countable.
+
+The second operation applies to an uncountable \(S\) on which \(h\) is
+strictly increasing. For every nonmaximal \(x\in S\) let \(t(x)\) be the
+least member of \(S\) strictly greater than \(x\). The map \(t\) is
+strictly increasing and injective. Its image \(S'\) is uncountable,
+since its domain omits at most one point of \(S\). Define
+\(h'(t(x))=h(x)\) and extend \(h'\) arbitrarily to \(I\). Then \(h'\) is
+strictly increasing on \(S'\) and \(h'(i)<h(i)\) there, since
+\(h(x)<h(t(x))\). This describes a fixed workspace operation on
+admissible inputs. Both support operations keep values in the countable
+closure.
+
+Start with \((S_0,h_0)=(I,\mathrm{id}_I)\). To obtain
+\((S_{k+1},h_{k+1})\), apply the fiber operation for \(f_k\), then the
+successor-image operation. All \(S_k\) are uncountable,
+\(S_{k+1}\subseteq S_k\), and on \(S_{k+1}\) the map \(\nu_{f_k}\) is
+constant and \(h_{k+1}<h_k\) pointwise. The filter of supersets of some
+\(S_k\) is proper. Extend it to an ultrafilter \(W\), using Zorn's lemma
+on proper filters. Call a set \emph{large} if it belongs to \(W\).
+
+\subsection{Objects, ranks and
+extensions}\label{objects-ranks-and-extensions}
+
+Take the objects \(X\) to be the equivalence classes of object codes
+under equality of their values on a large set. Take the ranks \(R\) to
+be the analogous quotient of rank codes. Use the notations \([f]\),
+\([d]\) for these classes. Put \[
+ m([f],[g])\ \longleftrightarrow\ \{i:\mu(f(i),g(i))\}\in W,\qquad
+ [d]<[e]\ \longleftrightarrow\ \{i:d(i)<e(i)\}\in W.
+\] The definitions are independent of representatives because finitely
+many large sets have large intersection. The ultrafilter makes the
+pointwise trichotomy into a trichotomy on the quotient, so \(R\) is a
+linear order. Set \(\rho([f])=[\rho\circ f]\) using the rank operation.
+We use the same letters \(\ell,\lambda\) for their constant classes and
+put \(v=[c_0]\), \(w=[\omega]\), \(u_n=[n]\), where brackets around
+ordinary objects denote constant classes. Let \[
+ s_k=[\beta\circ h_k].
+\] These are selected rank functions by closure, and
+\(\ell<s_k<\lambda\) and \(s_{k+1}<s_k\). The strict descent holds on
+\(S_{k+1}\) by the strict increase of \(\beta\).
+
+For an extension function \(B\) in the family, define \[
+ \widehat B=\{[f]:\{i:f(i)\in B(i)\}\in W\},\qquad
+ \mathcal D=\{\widehat B_k:k\in\mathbb N\}.
+\] These are subsets of \(X\), with equality given by equality as
+subsets. Countability of the code set gives countability of \(X\), \(R\)
+and \(\mathcal D\).
+
+\subsection{Restricted transfer}\label{restricted-transfer}
+
+For each formula \(\theta\) and selected object functions \(\bar f\),
+evaluation of \(\theta\) at \([\bar f]\) in \((X,m,m)\) holds exactly
+when its ordinary evaluation at \(\bar f(i)\) in \((H,\mu,\mu)\) holds
+on a large set. Equality and membership use the quotient definitions,
+falsity uses properness, and implication uses the Boolean properties of
+\(W\). For a universal formula, pointwise universal truth on a large set
+gives truth at each selected class by induction. If pointwise universal
+truth fails on a large set, use the selected counterexample function for
+the matrix with the given parameters. It falsifies the matrix on that
+large set and hence falsifies the universal assertion in the quotient.
+This proves the truth lemma by induction. The second interpretation is
+still \(m\) at this stage.
+
+Here are the consequences used in the matching argument. We give the
+witness arguments because the selected family is only countable.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{First extensionality and available extensions.} If unequal
+  object classes had equal first extensions, their pointwise values
+  would be unequal on a large set. The chosen pointwise witness would
+  belong to exactly one first extension on a large set. The ultrafilter
+  decides which orientation of this difference holds on a large set, so
+  the witness distinguishes the two quotient classes. Thus \(M\) is
+  injective. The trace, singleton and formula-extension operations give
+  \(M(a)\), \(\{a\}\) and \(E_q(\bar p)\) in \(\mathcal D\). The
+  powerset operation gives \(P(a)=\{b:b\subseteq_m a\}\) in
+  \(\mathcal D\). Apply restricted transfer to
+  \(\forall x\,(m(x,b)\to m(x,a))\). This gives quotient inclusion
+  exactly when pointwise inclusion holds on a large set. Hence the trace
+  of the selected pointwise powerset extension is exactly \(P(a)\). The
+  selected counterexample to inclusion supplies the same implication
+  directly.
+\item
+  \textbf{Rank and universality.} All object ranks are below
+  \(\lambda\). For every \(d<\lambda\) in \(R\), the pointwise rank
+  choices give \(e\) with \(d<e<\lambda\) and an \(a\) with
+  \(d\le\rho(a)\). The object \(v\) has rank at most \(\ell\) and
+  \(M(v)=X\). If \(a\ne v\), then \(x\in M(a)\) implies
+  \(\rho(x)\le\max(\rho(a),\ell)\) and \(b\in P(a)\) implies
+  \(\rho(b)\le\max(\rho(a),\ell)\). For the second bound, use pointwise
+  inclusion on a large set. In either bound the pointwise maximum
+  represents the same bound in the order argument even if it was not
+  selected as a function: the ultrafilter decides which of the two
+  arguments is larger on a large set.
+\item
+  \textbf{Bounded representation.} Suppose
+  \(B=\widehat C\in\mathcal D\), \(d<\lambda\), and all members of \(B\)
+  have rank \(<d\). The corresponding pointwise bound for \(C\) holds on
+  a large set. Otherwise the selected counterexample belongs to \(B\)
+  and has rank \(\ge d\). Intersect the set on which the bound holds
+  with the large set for \(d<\lambda\). Ordinary bounded representation
+  and the chosen representative operation give a quotient object \(a\)
+  with \(M(a)=B\) and \(\rho(a)\le\max(d,\ell)\). Equality of traces
+  follows by testing an arbitrary selected object function on that same
+  large set.
+\item
+  \textbf{Reflected representation.} Suppose \(M(a)=E_q(\bar p)\) and
+  \(\rho(p_j)<s_k\) for every parameter, with \(q\in Q\). The quotient
+  satisfies \(A_q(a,\bar p)\), read using the membership predicate of
+  the quotient. Restricted transfer gives a large set for its pointwise
+  truth. Intersect with the finitely many parameter rank tests. Ordinary
+  reflection for \(\beta(h_k(i))\) gives the pointwise rank bound for
+  the representative on this intersection. Thus \(\rho(a)<s_k\).
+\item
+  \textbf{Standard natural numbers.} The empty and successor extension
+  equations \(M(u_0)=\varnothing\) and \(M(u_{n+1})=M(u_n)\cup\{u_n\}\)
+  hold by transfer of the corresponding formulas. The constants \(u_n\)
+  are distinct. If \([f_k]\in M(w)\), then \(f_k(i)\in\omega\) on a
+  large set. Intersect with \(S_{k+1}\) on which \(\nu_{f_k}\) is a
+  constant \(n\). On the intersection \(f_k(i)=n\), so \([f_k]=u_n\).
+  Every \(u_n\) belongs to \(M(w)\) by pointwise membership. This gives
+  \(M(w)=\{u_n:n\in\mathbb N\}\).
+\end{itemize}
+
+Together these data are a rank frame for \(Q\). The natural-number
+argument controls each selected function separately through its code.
+The proof uses finite intersections in the ultrafilter, including when
+transferring the parameter rank tests. In fact
+\(\bigcap_k S_k=\varnothing\): a point in this intersection would give
+an infinite strictly descending chain of values \(h_k(i)\) in the
+well-order \(I\). The rank descent in the quotient uses a separate large
+set for each adjacent pair.
+
+\section{The rank cut and the second
+extensions}\label{the-rank-cut-and-the-second-extensions}
+
+\subsection{Consequences of the cut}\label{consequences-of-the-cut}
+
+Let \(C=\{a\in X:\rho(a)<s_k\text{ for every }k\}\). The uniform objects
+in the fragment model will be exactly \(C\). In particular \(v\in C\).
+The cut here is a subset of the common object domain and is defined
+externally using the descending sequence. Several consequences of the
+rank frame are needed.
+
+\textbf{Bounded sets of candidates.} Any finite list \(L\) of objects
+has all its ranks strictly below some \(d\) with \(s_0<d<\lambda\). Take
+the maximum of \(s_0\) and the finitely many ranks and use the limit
+property of \(\lambda\) in \(R\). By cofinality of object ranks below
+\(\lambda\), an object of rank at least \(d\) lies outside \(C\) and
+avoids \(L\). Thus \(X\setminus C\) has fresh elements over every finite
+list.
+
+\textbf{Representation of extensions contained in the cut.} If
+\(B\in\mathcal D\) and \(B\subseteq C\), apply bounded representation
+with \(d=s_{k+1}\) for each \(k\). This gives a representative of \(B\)
+with rank at most \(\max(s_{k+1},\ell)<s_k\). By first extensionality
+all these representatives coincide. Hence there is an \(a\in C\) with
+\(M(a)=B\). In particular this applies to the empty extension.
+
+\textbf{Powersets.} For \(a\in C\) with \(a\ne v\), the bound on the
+ranks of first-membership subsets gives \(P(a)\subseteq C\). Indeed
+\(\max(\rho(a),\ell)<s_k\) for every \(k\). Since \(P(a)\in\mathcal D\),
+it has a first representative in \(C\). For \(a=v\), \(P(v)=X=M(v)\), so
+\(v\) itself serves.
+
+Call \(B\in\mathcal D\) \emph{fixed} if it is \(M(a)\) for some
+\(a\in C\), and \emph{free} otherwise. Call it \emph{protected} if
+\(B=E_q(\bar p)\) for some \(q\in Q\) and \(\bar p\) in \(C\).
+Protection is defined by the formula and its parameters. By reflected
+representation, every first representative of a protected extension
+belongs to \(C\).
+
+For \(b\notin C\), the available extension \(\{b\}\) is free. If
+\(a\in C\) is different from \(v\), its first members are all in \(C\)
+by the first-member rank bound. The remaining candidate \(v\) has
+\(v\in M(v)\) and \(v\ne b\), so it also fails to represent \(\{b\}\).
+The singleton is unprotected as well. Its rank bound and bounded
+representation give a first representative, which would have to be in
+\(C\) if the singleton were protected.
+
+If a protected free \(B\) had only finitely many members outside \(C\),
+choose a finite list \(L\) covering them and take \(d\) as above. Its
+members in \(C\) all have rank below \(s_0\), and its members outside
+\(C\) have rank below \(d\). Thus bounded representation produces a
+first representative. Protection puts this representative in \(C\), in
+conflict with freeness. Consequently a protected free extension contains
+a point of \(X\setminus C\) outside every finite list.
+
+\subsection{Back-and-forth}\label{back-and-forth}
+
+Assign \(F(a)=M(a)\) on \(C\). On \(X\setminus C\) use a bijection to
+the free extensions in \(\mathcal D\) subject to \[
+ F(a)\ne M(a),\qquad F(a)\text{ protected}\ \Longrightarrow\ a\in F(a).
+\] To construct this bijection enumerate the objects outside the cut and
+the free extensions. Maintain a finite injective matching of permissible
+pairs.
+
+At an object step, pick the first unmatched object \(a\). There are
+infinitely many free unprotected singletons \(\{b\}\) with
+\(b\notin C\). Exclude the finitely many used extensions and the value
+\(M(a)\). Any remaining singleton is permissible. At an extension step,
+pick the first unmatched free \(B\). If \(B\) is protected, take an
+unmatched \(a\in B\setminus C\) using the preceding result. The equality
+\(M(a)=B\) would put \(a\) in \(C\) by reflected representation. If
+\(B\) is unprotected, pick a fresh \(a\notin C\), also excluding its
+possible first representative, of which there is at most one. Each step
+preserves injectivity and the two constraints. Alternating the steps and
+taking their union covers both enumerations. The full map
+\(F:X\to\mathcal D\) is a bijection since the values on \(C\) are
+exactly the fixed extensions and \(M\) is injective.
+
+Define \(r(x,a)\) by \(x\in F(a)\). The equality \(F(a)=M(a)\) holds
+precisely for \(a\in C\). Thus the rank cut realizes uniformity on the
+same domain that carries both membership relations.
+
+\subsection{Verification of the
+fragment}\label{verification-of-the-fragment}
+
+\textbf{Extensionality and the two restricted schemes.} First
+extensionality was proved in Section 4, and second extensionality
+follows from injectivity of \(F\). Every requested extension for
+comprehension belongs to \(\mathcal D\) and has a second representative
+by surjectivity. For a first-language formula, its extension is
+independent of \(r\). If all its parameters are uniform, that extension
+is protected. If a second representative \(a\) were outside \(C\), the
+matching would put \(a\) in that extension, contrary to the negative
+self-instance in corrected uniformity. Hence \(a\) is uniform.
+
+\textbf{UV, UP and \(\mathrm{UC}_2\).} The object \(v\) is uniform with
+second extension \(X\), giving UV. For each uniform \(a\) the
+representative in \(C\) of \(P(a)\) gives UP, since its two extensions
+coincide. Suppose every second member of \(a\) is uniform. Then
+\(F(a)\subseteq C\) and \(F(a)\in\mathcal D\). Representation in the cut
+gives \(b\in C\) with \(M(b)=F(a)\). Consequently \(F(b)=F(a)\) and
+\(b=a\). This proves \(\mathrm{UC}_2\) for arbitrary \(a\), including
+the case \(F(a)=\varnothing\).
+
+\textbf{Full-language induction.} The zero object is \(u_0\) by first
+extensionality, and \(u_{n+1}\) is the unique successor of \(u_n\). The
+object \(w\) is inductive over \(u_0\) by its exact first extension.
+Every inductive object over \(u_0\) contains all \(u_n\), by external
+induction and uniqueness of successors. Using \(w\) as one such object
+gives \(N_{u_0}(a)\) exactly when \(a=u_n\) for some \(n\in\mathbb N\).
+Now assume the base and successor conditions of the induction axiom for
+any formula evaluated in \((X,m,r)\), with its parameters held fixed.
+External induction shows that the formula holds of every \(u_n\). This
+proves the full scheme and in fact the same implication for any external
+predicate on \(X\).
+
+This establishes the fragment claim of Theorem 1. The argument leaves
+the second extensions of all objects in the same countable family, which
+is essential for applying bounded representation in \(\mathrm{UC}_2\).
+
+\section{The full theory and the proof
+calculus}\label{the-full-theory-and-the-proof-calculus}
+
+Every finite set of axioms of \(T\) uses only finitely many
+first-language schemes. Put their formulas in \(Q\). The fragment model
+satisfies the finite set. First-order compactness for the two-relation
+language gives a nonempty model of \(T\). This step concerns first-order
+satisfiability. The standardness assertion in Theorem 1 concerns the
+constructed fragment models.
+
+For clarity, the reference calculus works with equality atoms, the two
+membership atoms, falsity \(\bot\), implication and universal
+quantification. Other connectives have the usual classical encodings.
+Terms are variables. A formula in a context of size \(n\) has its free
+variables among those \(n\) variables. Nonlogical axioms are sentences
+and may be used in any context. In addition to these axioms the calculus
+has the following classical logical rules and axiom forms.
+
+\begin{itemize}
+\tightlist
+\item
+  The implicational axiom forms \(A\to(B\to A)\) and
+  \((A\to(B\to C))\to((A\to B)\to(A\to C))\), and double-negation
+  elimination \(\neg\neg A\to A\).
+\item
+  Modus ponens and universal generalization.
+\item
+  Universal instantiation \(\forall x\,A(x)\to A(t)\) for a variable
+  \(t\) of the context, with capture avoided. The quantifier axiom forms
+  also include \((\forall x\,(A\to B))\to(A\to\forall x\,B)\) and
+  \(A\to\forall x\,A\) where \(x\) is fresh for \(A\).
+\item
+  Equality reflexivity and substitution \(s=t\to(A(s)\to A(t))\) with
+  capture avoided.
+\end{itemize}
+
+Soundness follows by induction on derivations, interpreting a formula
+under every assignment for its context. The classical implicational
+forms and modus ponens preserve truth directly. For generalization,
+extend an arbitrary assignment by each element of the domain. For
+instantiation use the element assigned to \(t\), and for the two
+fresh-variable axioms the truth value of \(A\) is independent of the new
+element. Reflexivity holds of each assigned element, and substitution
+follows by equality of the values substituted. Closed axioms are true
+under all assignments because their truth is independent of the context.
+
+A derivation of \(\bot\) from \(T\) would use only finitely many
+comprehension and uniformity instances. In detail, one can attach to
+each axiom use its formula as a singleton list for those two schemes and
+the empty list for the other axioms. For a rule concatenate its
+premises' lists. By inclusion of lists, all the nonlogical axioms used
+by the resulting derivation belong to the same fragment. The fragment
+model and soundness would make \(\bot\) true, a contradiction. This
+gives the syntactic endpoint directly from the fragments.
+
+\section{Lean formalization and
+verification}\label{lean-formalization-and-verification}
+
+\subsection{Statement correspondence}\label{statement-correspondence}
+
+The formal language in the V3 source {[}5{]} uses intrinsically scoped
+de Bruijn indices. In a context of size \(n\), each free index belongs
+to \(\mathrm{Fin}(n)\), and binding extends the context by one slot. An
+assignment supplies one object for each such index. The two relations in
+this paper are passed as separate arguments to evaluation, or as the
+same relation to both arguments in the preliminary construction. Closing
+the free context of the schemes yields the closed axioms. The semantic
+structure for the original theory is \texttt{DESTOriginal.Original}, the
+closed base theory is \texttt{DESTOriginalClosed.Axiom}, and its
+extension here is \texttt{DESTUC.Axiom}. The equivalence with the
+semantic structure \texttt{DESTUC.Theory} is
+\texttt{DESTUC.satisfies\_iff\_theory}. In particular the bound-variable
+indices in UP implement the first-membership inclusion
+\(x\subseteq_m a\).
+
+The following declarations give the principal correspondence with the
+proof.
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{DESTUC.rankFramesExist} proves \texttt{RankFramesExist}. For
+  each finite list it produces an inhabited \texttt{RankFrame} with a
+  countable object carrier and a linearly ordered rank carrier. Both
+  carriers are quotients of natural-number codes. Sections 3 and 4
+  correspond to the construction in
+  \texttt{UniversalCollectionDirectQuotient.lean} and its dependencies.
+  The ordinary base uses Mathlib's \texttt{ZFSet} hierarchy and ordinal
+  ranks. The workspace operations are in
+  \texttt{UniversalCollectionDirectClosure.lean}.
+\item
+  \texttt{RankFrame.fragment\_model} realizes the cut as exactly the
+  uniform objects in \texttt{UniversalCollectionRank.lean}. The two
+  steps in Section 5 are formalized as follows.
+  \texttt{DESTUC.finite\_assignment\_range} gives the bijection to the
+  available extensions. \texttt{DESTUC.fragment\_model\_of\_data} proves
+  satisfaction on the same carrier.
+\item
+  \texttt{DESTUC.model\_UV\_UP\_UC2} produces a small type \(X\), two
+  relations \(m,r:X\to X\to\mathrm{Prop}\), nonemptiness of \(X\) and
+  \texttt{DESTUC.Theory\ m\ r}. It applies the compactness result
+  \texttt{DESTUC.model\_of\_rank\_frames} to the proved existence of
+  frames. In that result the fragments are translated to Mathlib's
+  first-order language and ordered by translated theory inclusion.
+  Concatenation gives a common upper bound for two lists. The
+  truth-preserving translation sends equality and membership atoms to
+  equality and the corresponding relation symbols, and commutes with the
+  logical constructors and variable binding. Every closed axiom belongs
+  to some fragment, so a model of the directed union satisfies all
+  axioms of the reference theory.
+\item
+  The syntactic endpoint is \texttt{DESTUC.consistent\_UV\_UP\_UC2}. It
+  proves \texttt{DESTUC.Consistent}, which asserts that falsity is
+  underivable from \texttt{DESTUC.Axiom}. The proof combines finite
+  proof support with \texttt{DESTReference.soundness}. The derivation
+  rules are defined in \texttt{ReferenceLogic.lean}.
+\end{itemize}
+
+These are unconditional statements in Lean's classical foundations. The
+mathematical exposition above uses classical set-theoretic
+constructions, including a well-order of \(\mathcal P(\mathbb N)\) and
+an ultrafilter. The Lean endpoints quantify over structures and
+derivations in the encoded object language. An implication between
+arithmetized consistency predicates, or a classification of exact
+consistency strength, would be a distinct result. The source tree also
+contains separate results about other variants of DEST. The claims here
+are for the axioms of Section 2.
+
+\subsection{Source identification and
+evidence}\label{source-identification-and-evidence}
+
+The source archive used here is \texttt{Simple-double-extension-V.zip}
+{[}5{]}, whose Lean files match the corresponding hashes in
+\texttt{source.sha256} in the V3 evidence bundle {[}6{]}. The evidence
+also describes an earlier upload that failed its native build and gives
+a repair diff. The checksums identify the repaired source used here. The
+evidence records Lean 4.36.0, a build at trust level zero, and Mathlib
+revision \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}.
+
+The supplied record reports a successful native build, agreement of
+twelve theorem statements with the challenge fixtures, and independent
+checking by leanchecker-paranoid, Con Leche, Con Ron, NanoDa and
+lean4lean, alongside Lean's kernel. It reports seven formal semantic
+checks, and its seventy declaration audits list only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound} as transitive axiom
+dependencies. The logs also record that Comparator ran in Bubblewrap
+inside a fresh outer network namespace after the default invocation
+failed. The evidence records a prior replay. The source identity was
+checked against that record for this manuscript. The checker verdicts
+cited here are those in the supplied evidence.
+
+For a native check, unpack the source project and, with its pinned
+toolchain, run the following commands from the project root.
+
+\begin{verbatim}
+lake exe cache get
+lake build UCFullSolution UCFullChallenge
+\end{verbatim}
+
+The source also provides the audit entry point
+\texttt{UCFullVerificationAudit.lean} and the replay script
+\texttt{scripts/uc-full-five-lock.sh}. The evidence bundle contains the
+exports and checker logs. The challenge files fix endpoint statement
+types, while the solution entry point imports the implementation. The
+proof in Sections 3--6 is given independently of the executability of
+the supplied checker scripts.
+
+\section*{Declaration of AI
+assistance}\label{declaration-of-ai-assistance}
+\addcontentsline{toc}{section}{Declaration of AI assistance}
+
+OpenAI Codex, an AI assistant, was used to draft and edit the manuscript
+from the supplied Lean source and verification records, prepare the
+Markdown, LaTeX, and PDF files, and conduct a semantic audit of the
+exposition. The audit cross-checked the manuscript against the Lean
+definitions and proof source, tested selected axiom translations on
+finite structures, and verified the supplied checksums. The kernel
+replay results reported in the paper come from the supplied verification
+records.
+
+\section{References}\label{references}
+
+{[}1{]} C. C. Chang and H. J. Keisler. \emph{Model Theory}. 3rd
+ed.~Studies in Logic and the Foundations of Mathematics 73.
+North-Holland, 1990.
+
+{[}2{]} L. de Moura and S. Ullrich. The Lean 4 theorem prover and
+programming language. In \emph{Automated Deduction --- CADE 28}, Lecture
+Notes in Computer Science 12699, pp.~625--635. Springer, 2021. DOI
+10.1007/978-3-030-79876-5\_37.
+
+{[}3{]} T. Jech. \emph{Set Theory}. The Third Millennium Edition,
+revised and expanded. Springer, 2003.
+
+{[}4{]} J. Łoś. Quelques remarques, théorèmes et problèmes sur les
+classes définissables d'algèbres. In \emph{Mathematical Interpretation
+of Formal Systems}, Studies in Logic and the Foundations of Mathematics,
+pp.~98--113. North-Holland, 1955.
+
+{[}5{]} \emph{Simple-double-extension-V.zip}. V3 DEST Lean source
+archive supplied with the manuscript. SHA-256\\
+\texttt{8b16c6d3ee9511d0e767ff6eb05440073}\strut \\
+\texttt{ddb10d7777f4dbe2d8b4bb88f9bceea}.
+
+{[}6{]} \emph{DEST\_Rank\_Frames\_V3\_Five\_Lock\_Evidence.zip}. V3
+theorem exports, verification logs and source manifest supplied with the
+manuscript. SHA-256\\
+\texttt{08a553246b94bc4c4d27b85432ef2a199}\strut \\
+\texttt{5446adf6f40cbda37b79e4cf4cf1b7c}.
+
+\end{document}
