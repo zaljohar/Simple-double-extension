@@ -1,3 +1,5 @@
 .lake/
-*.log
-five-lock-evidence/
+axiom-audit.log
+*.olean
+*.ilean
+/five-lock-evidence/
