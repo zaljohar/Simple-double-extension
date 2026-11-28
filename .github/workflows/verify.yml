@@ -1,1 +1,33 @@
-
+name: DEST hereditarily countable model
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch dependencies and mathlib cache
+        run: |
+          lean --version
+          lake update
+          lake exe cache get
+      - name: Build and audit
+        run: bash scripts/verify.sh
+      - name: Save logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEST-HC-verification
+          path: |
+            build.log
+            axiom-audit.log
+          if-no-files-found: warn
