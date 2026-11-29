@@ -1,66 +1,105 @@
-import DEST.HCModel
+import Solution
 
-set_option autoImplicit false
+#print axioms DESTVerification.exists_model
 
-namespace DESTHC
-open DESTReference
-
-/-- The same HC model witnesses the semantic schemes and the closed axioms. -/
-theorem audit_same_model : ∃ F : Carrier ≃ Reservoir,
-    Nonempty Carrier ∧ WellFounded mem₁ ∧
-    DESTOriginal.Original mem₁ (mem₂ F) ∧ DESTOriginal.TI1 mem₁ (mem₂ F) ∧
-    SatisfiesTI mem₁ (mem₂ F) ∧
-    (∀ a, DESTOriginal.Uniform mem₁ (mem₂ F) a ↔ a ∈ U) ∧
-    (∀ a, Protected (F a).val → a ∉ U → mem₂ F a a) := by
-  obtain ⟨F, h, ht, hu, hs⟩ := HC_model
-  refine ⟨F, inferInstance, first_wf, h, ht, ?_, hu, hs⟩
-  intro s hax
-  cases hax with
-  | base hb => exact (closed_satisfies_iff_original _ _).mpr h _ hb
-  | ti p => exact (DESTSemantic.setInduction_correct mem₁ (mem₂ F) p).mpr (ht p)
-
-theorem audit_set_codes :
-    (∀ x : A, x ∈ Hset ↔ ∃ T : Set A, T.Countable ∧ x ∈ T ∧
-      ∀ a ∈ T, ∀ b : A, b ∈ a → b ∈ T) ∧ Hset ∉ H ∧ Uset ∈ H ∧
-    (∀ x : Carrier, x.val ∈ Uset ↔ x ∈ U) ∧
-    (∀ e : A, e ∈ Dset ↔ ∃ S : Set Carrier, S ∈ D ∧ extensionSet S = e) :=
-  ⟨mem_Hset, Hset_not_H, Uset_H, mem_extensionSet U, mem_Dset⟩
-
-end DESTHC
-
+#print axioms DESTSemantic.first_language_translation
+#print axioms DESTSemantic.unary_translation
 #print axioms DESTReference.eval_rename
 #print axioms DESTReference.eval_atVar
 #print axioms DESTReference.eval_close
-#print axioms DESTSemantic.first_language_translation
-#print axioms DESTSemantic.unary_translation
+#print axioms DESTSemantic.self_test_correct
+#print axioms DESTSemantic.extension_correct
+#print axioms DESTSemantic.allUniform_correct
+#print axioms DESTSemantic.zero_correct
+#print axioms DESTSemantic.succ_correct
+#print axioms DESTSemantic.inductive_correct
+#print axioms DESTSemantic.omega_correct
+#print axioms DESTSemantic.model_satisfies_reference
+#print axioms DESTReference.soundness
+#print axioms DESTReference.consistent_of_model
+#print axioms DESTSemantic.exists_audited_model
+#print axioms DESTSemantic.exists_reference_model
+#print axioms DESTSemantic.reference_consistent
 #print axioms DESTSemantic.first_extensionality_correct
 #print axioms DESTSemantic.second_extensionality_correct
 #print axioms DESTSemantic.comprehension_correct
 #print axioms DESTSemantic.uniformity_correct
-#print axioms DESTSemantic.self_test_correct
-#print axioms DESTSemantic.zero_correct
-#print axioms DESTSemantic.succ_correct
 #print axioms DESTSemantic.setInduction_correct
+
+#print axioms DESTPairing.exists_model_with_pairing
+#print axioms DESTPairing.extended_consistent
+#print axioms DESTPairing.mixed_cantorian
+#print axioms DESTPairing.pairF_correct
+#print axioms DESTPairing.singletonF_correct
+#print axioms DESTPairing.orderedPairF_correct
+#print axioms DESTPairing.pairing_correct
+#print axioms DESTPairing.singletonCollection_correct
+#print axioms DESTPairing.singletonGraph_correct
+#print axioms DESTPairing.singletonCollection_firstOnly
+#print axioms DESTPairing.singletonGraph_firstOnly
+#print axioms DESTPairing.extended_correct
+#print axioms DESTPairing.singleton_exists
+#print axioms DESTPairing.singleton_unique
+#print axioms DESTPairing.singleton_injective
+#print axioms DESTPairing.orderedPair_exists
+#print axioms DESTPairing.orderedPair_unique
+#print axioms DESTPairing.orderedPair_injective
+#print axioms DESTPairing.comprehension_unary
+#print axioms DESTPairing.original_model_pairing
+#print axioms DESTPairing.extended_consistent_of_model
+
+#print axioms DESTUSPairing.exists_US_pairing_model
+#print axioms DESTUSPairing.consistent_US_pairing
+#print axioms DESTUSPairing.mixed_cantorian_original
+#print axioms DESTRank.cut_witness
+#print axioms DESTRank.cut_subset_closed
+#print axioms DESTRank.subset_reflect
+#print axioms DESTRank.exists_rank_model
+#print axioms DESTRank.rank_original_SU_TI
+#print axioms DESTRank.rank_model_pairing
+#print axioms DESTOriginalClosed.induction_correct
+#print axioms DESTOriginalClosed.satisfies_iff_original
+#print axioms DESTUSPairing.us_correct
+#print axioms DESTUSPairing.satisfies_correct
+#print axioms DESTUSPairing.consistent_of_model
 #print axioms DESTOriginal.exists_uniform_omega
-#print axioms DESTHC.ren_eval
-#print axioms DESTHC.repCode_correct
-#print axioms DESTHC.U_unique
-#print axioms DESTHC.countable_ext
-#print axioms DESTHC.H_uncountable
-#print axioms DESTHC.U_countable
-#print axioms DESTHC.D_card
-#print axioms DESTHC.code_injective
-#print axioms DESTHC.extension_assignment
-#print axioms DESTHC.HC_model
-#print axioms DESTHC.audit_same_model
-#print axioms DESTHC.audit_set_codes
-#print axioms DESTHC.first_wf
-#print axioms DESTHC.omega_inductive
-#print axioms DESTHC.natural_exact
-#print axioms DESTHC.closed_induction_correct
-#print axioms DESTHC.closed_satisfies_iff_original
-#print axioms DESTReference.soundness
-#print axioms DESTHC.HC_satisfies
-#print axioms DESTHC.HC_satisfiesTI
-#print axioms DESTHC.HC_consistent
-#print axioms DESTHC.HC_consistentTI
+
+#print axioms DEST.countable_matching
+#print axioms DESTUVPairing.eval_first_only
+#print axioms DESTUVPairing.eval_bounded
+#print axioms DESTUVPairing.eval_free
+#print axioms DESTUVPairing.definable_countable
+#print axioms DESTUVPairing.def_pair
+#print axioms DESTUVPairing.def_subsets
+#print axioms DESTUVPairing.uniform_collection
+#print axioms DESTUVPairing.protected_fresh
+#print axioms DESTUVPairing.first_pairing
+#print axioms DESTUVPairing.uniform_power
+#print axioms DESTUVPairing.singleton_unprotected
+#print axioms DESTUVPairing.omega_ind
+#print axioms DESTUVPairing.nat_exact
+#print axioms DESTUVPairing.full_induction
+#print axioms DESTUVPairing.extension_assignment
+#print axioms DESTUVPairing.rank_frame_model
+#print axioms DESTUVPairing.fragment_of_frame
+#print axioms DESTUVPairing.exists_finite_rank_frame
+#print axioms DESTUVPairing.every_finite_fragment
+#print axioms DESTUVPairing.finite_fragments_to_model
+#print axioms DESTUVPairing.exists_model_with_pairing
+#print axioms DESTUVPairing.TaggedHierarchy.bounded_rep
+#print axioms DESTUVPairing.TaggedHierarchy.rank_tower
+#print axioms DESTUVPairing.TaggedHierarchy.closingStage_closed
+#print axioms DESTUVPairing.TaggedHierarchy.reflects
+#print axioms DESTUVPairing.TaggedHierarchy.rank_representative_lt
+#print axioms DESTUVPairing.RankIntervals.refine_interval
+#print axioms DESTUVPairing.RankSelection.sections_closed
+#print axioms DESTUVPairing.RankSelection.tail_neBot
+#print axioms DESTUVPairing.RankSelection.smaller_high_boundary
+#print axioms DESTUVPairing.RankSelection.selected_isElementary
+#print axioms DESTUVPairing.TaggedHierarchy.selected_elementary
+#print axioms DESTUVPairing.TaggedHierarchy.translate_realize
+#print axioms DESTUVPairing.TaggedHierarchy.realize_selected
+#print axioms DESTUVPairing.TaggedHierarchy.chosen_omega_exact
+#print axioms DESTUVPairing.TaggedHierarchy.cut_downward
+#print axioms DESTUVPairing.TaggedHierarchy.rank_cut_gap
+#print axioms DESTUVPairing.TaggedHierarchy.chosen_atom_low

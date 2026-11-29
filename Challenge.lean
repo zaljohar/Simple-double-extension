@@ -1,75 +1,78 @@
-import DEST.HCSpecification
+import DEST.USPairingSpecification
+import DEST.PairingSpecification
+import DEST.Specification
+import DEST.ReferenceLogic
+import DESTUVPairing.Specification
 
 set_option autoImplicit false
 
+namespace DESTVerification
+
+-- Comparator challenge only. This hole is never imported by the solution.
+theorem exists_model : ∃ (D : Set DEST.A) (r : D → D → Prop)
+    (num : ℕ → D) (w : D), ModelSpec D r num w := by
+  sorry
+
+end DESTVerification
+
+namespace DESTSemantic
+
+-- Statement fixtures only; never imported into the solution.
+theorem exists_audited_model : ∃ (D : Set DEST.A) (r : D → D → Prop)
+    (num : ℕ → D) (w : D),
+    DESTVerification.ModelSpec D r num w ∧
+    DESTReference.Satisfies (DESTVerification.first D) r := by
+  sorry
+
+theorem exists_reference_model : ∃ (X : Type 1) (m1 m2 : X → X → Prop),
+    Nonempty X ∧ DESTReference.Satisfies m1 m2 ∧ WellFounded m1 := by
+  sorry
+
+theorem reference_consistent : DESTReference.Consistent := by
+  sorry
+
+end DESTSemantic
+
+namespace DESTPairing
+
+theorem exists_model_with_pairing : ∃ (D : Set DEST.A) (r : D → D → Prop)
+    (num : ℕ → D) (w : D), DESTVerification.ModelSpec D r num w ∧
+    ExtendedSatisfies (DESTVerification.first D) r ∧
+    Pairing (DESTVerification.first D) ∧
+    ∃ v i g : D, MixedSingletonBijection (DESTVerification.first D) r v i g := by
+  sorry
+
+theorem extended_consistent : ExtendedConsistent := by
+  sorry
+
+-- This target ensures the consequence holds in arbitrary models, not just one.
 universe u
-namespace DESTHC
-open DESTReference
-
--- Comparator statements frozen from the uploaded endpoint types.
--- The solution imports no challenge statements.
-
-theorem extension_assignment : ∃ F : Carrier ≃ Reservoir,
-    (∀ a, (F a).val = firstExt a ↔ a ∈ U) ∧
-    (∀ a, Protected (F a).val → a ∉ U → a ∈ (F a).val) := by
+theorem mixed_cantorian {X : Type u} (m r : X → X → Prop)
+    (h : DESTReference.Satisfies m r) (hp : Pairing m) :
+    ∃ v i g, MixedSingletonBijection m r v i g := by
   sorry
 
-theorem uniform_iff (F : Carrier ≃ Reservoir)
-    (hfix : ∀ a, (F a).val = firstExt a ↔ a ∈ U) (a : Carrier) :
-    DESTOriginal.Uniform mem₁ (mem₂ F) a ↔ a ∈ U := by
+end DESTPairing
+
+namespace DESTUSPairing
+
+theorem exists_US_pairing_model : ModelExists := by
   sorry
 
-theorem HC_model : ∃ F : Carrier ≃ Reservoir,
-    DESTOriginal.Original mem₁ (mem₂ F) ∧ DESTOriginal.TI1 mem₁ (mem₂ F) ∧
-    (∀ a, DESTOriginal.Uniform mem₁ (mem₂ F) a ↔ a ∈ U) ∧
-    (∀ a, Protected (F a).val → a ∉ U → mem₂ F a a) := by
+theorem consistent_US_pairing : Consistent := by
   sorry
 
-theorem closed_natural_correct {X : Type u} (m r : X → X → Prop)
-    {n : ℕ} (v : Fin n → X) (z a : Fin n) :
-    (DESTOriginalClosed.naturalF z a).eval m r v ↔ DESTOriginal.Natural m (v z) (v a) := by
+universe u
+theorem mixed_cantorian_original {X : Type u} (m r : X → X → Prop)
+    (h : DESTOriginal.Original m r) (hp : DESTPairing.Pairing m) :
+    ∃ v i g, DESTPairing.MixedSingletonBijection m r v i g := by
   sorry
 
-theorem closed_induction_correct {X : Type u} (m r : X → X → Prop)
-    {n : ℕ} (p : Formula (n+1)) :
-    (DESTOriginalClosed.naturalInduction p).eval m r Fin.elim0 ↔
-      ∀ v : Fin n → X, ∀ z, DESTOriginal.Zero m z →
-        p.eval m r (push z v) →
-        (∀ a, DESTOriginal.Natural m z a → ∀ b, DESTOriginal.Succ m a b →
-          p.eval m r (push a v) → p.eval m r (push b v)) →
-        ∀ a, DESTOriginal.Natural m z a → p.eval m r (push a v) := by
-  sorry
+end DESTUSPairing
 
-theorem closed_satisfies_iff_original {X : Type u} (m r : X → X → Prop) :
-    DESTOriginalClosed.Satisfies m r ↔ DESTOriginal.Original m r := by
+set_option autoImplicit false
+namespace DESTUVPairing
+-- This fixture is never imported by the solution.
+theorem exists_model_with_pairing : ModelExists := by
   sorry
-
-theorem HC_satisfies : ∃ F : Carrier ≃ Reservoir,
-    DESTOriginalClosed.Satisfies mem₁ (mem₂ F) ∧ DESTOriginal.TI1 mem₁ (mem₂ F) := by
-  sorry
-
-theorem HC_consistent : DESTOriginalClosed.Consistent := by
-  sorry
-
-theorem HC_satisfiesTI : ∃ F : Carrier ≃ Reservoir, SatisfiesTI mem₁ (mem₂ F) := by
-  sorry
-
-theorem HC_consistentTI : ConsistentTI := by
-  sorry
-
-theorem audit_same_model : ∃ F : Carrier ≃ Reservoir,
-    Nonempty Carrier ∧ WellFounded mem₁ ∧
-    DESTOriginal.Original mem₁ (mem₂ F) ∧ DESTOriginal.TI1 mem₁ (mem₂ F) ∧
-    SatisfiesTI mem₁ (mem₂ F) ∧
-    (∀ a, DESTOriginal.Uniform mem₁ (mem₂ F) a ↔ a ∈ U) ∧
-    (∀ a, Protected (F a).val → a ∉ U → mem₂ F a a) := by
-  sorry
-
-theorem audit_set_codes :
-    (∀ x : A, x ∈ Hset ↔ ∃ T : Set A, T.Countable ∧ x ∈ T ∧
-      ∀ a ∈ T, ∀ b : A, b ∈ a → b ∈ T) ∧ Hset ∉ H ∧ Uset ∈ H ∧
-    (∀ x : Carrier, x.val ∈ Uset ↔ x ∈ U) ∧
-    (∀ e : A, e ∈ Dset ↔ ∃ S : Set Carrier, S ∈ D ∧ extensionSet S = e) := by
-  sorry
-
-end DESTHC
+end DESTUVPairing

@@ -1,0 +1,9 @@
+[
+  ["S1", "First-language fidelity and finite variable support", ["DESTUVPairing.eval_first_only", "DESTUVPairing.eval_bounded", "DESTUVPairing.eval_free", "DESTUVPairing.definable_countable", "DESTUVPairing.def_pair", "DESTUVPairing.def_subsets"]],
+  ["S2", "Rank-cut closure and actual reflecting-frame existence", ["DESTUVPairing.uniform_collection", "DESTUVPairing.protected_fresh", "DESTUVPairing.singleton_unprotected", "DESTUVPairing.exists_finite_rank_frame"]],
+  ["S3", "Same-carrier matching and full comprehension", ["DEST.countable_matching", "DESTUVPairing.extension_assignment", "DESTUVPairing.rank_frame_model"]],
+  ["S4", "Unrestricted first pairing and uniform powers", ["DESTUVPairing.first_pairing", "DESTUVPairing.uniform_power", "DESTUVPairing.rank_frame_model"]],
+  ["S5", "Internal von Neumann naturals and full-language induction in the fragments", ["DESTUVPairing.omega_ind", "DESTUVPairing.nat_exact", "DESTUVPairing.full_induction"]],
+  ["S6", "Finite satisfiability and actual first-order compactness", ["DESTUVPairing.fragment_of_frame", "DESTUVPairing.every_finite_fragment", "DESTUVPairing.finite_fragments_to_model"]],
+  ["S7", "Unconditional endpoint and allowed foundational axioms", ["DESTUVPairing.exists_model_with_pairing"]]
+]

@@ -1,4 +1,5 @@
 import Mathlib.SetTheory.ZFC.Basic
+import Mathlib.Data.Set.Countable
 import Mathlib.Tactic.DeriveCountable
 
 set_option autoImplicit false

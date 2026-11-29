@@ -1,6 +1,6 @@
-name = "double-extension-set-theory-hc"
+name = "double-extension-set-theory"
 version = "0.1.0"
-defaultTargets = ["DEST"]
+defaultTargets = ["DEST", "Solution"]
 moreLeanArgs = ["--trust=0"]
 
 [[require]]
@@ -15,7 +15,7 @@ name = "DEST"
 name = "Challenge"
 
 [[lean_lib]]
-name = "VerificationAudit"
+name = "Solution"
 
 [[lean_lib]]
-name = "Solution"
+name = "DESTUVPairing"
