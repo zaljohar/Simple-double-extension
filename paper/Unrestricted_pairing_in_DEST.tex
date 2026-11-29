@@ -1,0 +1,636 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=30mm]{geometry}
+\usepackage{xurl}
+\usepackage[hidelinks,pdfauthor={Zuhair Al-Johar},
+  pdftitle={Unrestricted First-Membership Pairing in Two Extensions of Double Extension Set Theory}]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\eone}{\mathrel{\in_1}}
+\newcommand{\etwo}{\mathrel{\in_2}}
+\newcommand{\sone}{\mathrel{\subseteq_1}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\DEST}{\mathrm{DEST}}
+\newcommand{\US}{\mathrm{US}}
+\newcommand{\UP}{\mathrm{UP}}
+\newcommand{\CU}{\mathrm{UC}_2}
+\newcommand{\Pa}{\mathrm{P}_1}
+\newcommand{\UV}{\mathrm{U}(V)}
+\title{Unrestricted First-Membership Pairing in Two Extensions of Double Extension Set Theory}
+\author{Zuhair Al-Johar\\University of Baghdad}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give two model constructions for Double Extension Set Theory with
+unrestricted first-membership pairing. A tagged-rank construction yields
+a model with a uniform universal object, uniform first-powersets, and
+uniformity for objects whose second members are all uniform. The
+construction uses an external rank cut in a countable elementary
+substructure of an ultrapower, with a selection procedure that keeps
+the natural numbers standard at the finite-fragment stage. A separate
+well-founded rank-hull construction yields a model with first-subset
+uniformity and pairing. It also realizes a mixed singleton bijection,
+represented by a second extension of first-membership ordered pairs.
+In both constructions second membership is assigned on the existing
+first-membership carrier by countable back-and-forth. We give the
+mathematical arguments and identify their formal counterparts in Lean.
+\end{abstract}
+\noindent\textbf{Keywords.} Double Extension Set Theory, pairing, uniformity,
+rank cuts, ultraproducts, formal verification.
+
+\section{Language and results}
+
+Use a first-order language with equality and two binary membership
+relations $\eone$ and $\etwo$. A first-language formula uses equality
+and $\eone$. For a structure with carrier $M$, write
+\[
+ E(a)=\{x\in M:x\eone a\},\qquad
+ F(a)=\{x\in M:x\etwo a\}.
+\]
+Write $U(a)$ for $E(a)=F(a)$ and $b\sone a$ for $E(b)\subseteq E(a)$.
+Subsets displayed in braces here are external collections unless an
+internal representative is specified.
+
+The base schemes in this paper are as follows.
+\begin{enumerate}
+\item Each membership relation is extensional in its second argument.
+\item For every first-language formula $\varphi(x,\bar p)$ with parameters
+from $M$, there is an $a$ with
+$F(a)=\{x\in M:\varphi(x,\bar p)\}$.
+\item In such a comprehension instance, if the free parameters are
+uniform and $\neg\varphi(a,\bar p)$, then $U(a)$.
+\item The relational induction scheme below holds for every formula in
+the full language with parameters.
+\end{enumerate}
+Here and below the designated element variable is excluded from the
+parameter list. Equivalently, the self-test in the third clause is
+$a\notin F(a)$. For induction, let $Z(z)$ mean $E(z)=\varnothing$
+and $S(n,s)$ mean $E(s)=E(n)\cup\{n\}$. Say $I(z,t)$ if
+$z\eone t$ and every first member of $t$ has a successor in $t$.
+Define $N(z,n)$ by $\forall t\,(I(z,t)\to n\eone t)$.
+For each formula $\psi$, if $Z(z)$, $\psi(z)$ and
+\[
+ \forall n,s\,\bigl(N(z,n)\land S(n,s)\land\psi(n)\to\psi(s)\bigr),
+\]
+then $\psi(n)$ holds whenever $N(z,n)$. This scheme includes no hypothesis
+that an inductive set exists. The two Lean specifications use named
+variables and finite scoped contexts, respectively. A finite context
+can be used for the free parameters of each formula, leaving the
+designated variable separate. Renaming bound variables preserves truth.
+
+The additional principles are
+\begin{align*}
+ \Pa &: \quad \forall a,b\ \exists c\ \bigl(E(c)=\{a,b\}\bigr),\\
+ \UV &: \quad \exists v\,\bigl(U(v)\land E(v)=M\bigr),\\
+ \UP &: \quad \forall a\,\bigl(U(a)\to \exists p\,(U(p)\land
+                   E(p)=\{b\in M:b\sone a\})\bigr),\\
+ \CU &: \quad \forall a\,\bigl((\forall x\etwo a\ U(x))\to U(a)\bigr),\\
+ \US &: \quad \forall a,b\,\bigl(U(a)\land b\sone a\to U(b)\bigr).
+\end{align*}
+In $\Pa$ the two inputs are arbitrary, including coincident inputs.
+In $\UP$ and $\US$ the subset test is by first membership.
+
+\begin{theorem}\label{thm:uv}
+The base schemes together with $\UV$, $\UP$, $\CU$ and $\Pa$ have a
+nonempty model.
+\end{theorem}
+
+\begin{theorem}\label{thm:us}
+The base schemes together with $\US$ and $\Pa$ have a nonempty model
+with well-founded first membership. The model satisfies the full
+first-membership set induction scheme and has a second-extension graph
+of a bijection from the universal second extension to the collection of
+first singletons, using first-membership ordered-pair codes. The closed
+first-order theory of the base schemes, $\US$ and $\Pa$ is syntactically
+consistent in the declared classical calculus.
+\end{theorem}
+
+The model in Theorem~\ref{thm:uv} has $v\eone v$. The constructions
+therefore give two different models. The mixed singleton bijection of
+Theorem~\ref{thm:us} uses distinct roles for the two membership relations.
+
+\section{The extension assignment}
+
+Both constructions use the following countable argument. For the first
+relation on $M$, let $\mathcal D$ be the family of first-language definable
+subsets with parameters. This family is countable when $M$ is countable,
+since each formula has finite syntax and uses only finitely many free
+parameters. Call a definable subset \emph{protected} if it is defined by
+one of the uniformity instances under consideration with parameters
+from the designated subset $U\subseteq M$. Put
+$\mathcal F=\{E(a): a\in U\}$.
+
+\begin{lemma}\label{lem:match}
+Suppose $E$ is injective, $M\setminus U$ is infinite, and the following
+conditions hold.
+\begin{enumerate}
+\item Each protected subset in $\mathcal D\setminus\mathcal F$ contains
+infinitely many points outside $U$.
+\item For each $x\in M\setminus U$, the singleton $\{x\}$ is definable,
+lies outside $\mathcal F$, and is unprotected.
+\end{enumerate}
+There is a bijection $F:M\to\mathcal D$ with $F(a)=E(a)$ exactly on $U$.
+If $a\notin U$ and $F(a)$ is protected, then $a\in F(a)$.
+\end{lemma}
+\begin{proof}
+Each $E(a)$ is definable by the first-membership atom with parameter
+$a$. First assign $F(a)=E(a)$ for $a\in U$. Match the remaining objects
+to the remaining extensions, allowing $(a,D)$ exactly when
+$D\ne E(a)$ and either $D$ is unprotected or $a\in D$.
+Use enumerations of both countable sides. When an object is next and
+unmatched, choose a fresh outside singleton, avoiding the one possible
+singleton equal to its first extension. When an extension is next and
+unmatched, choose an unused outside object, inside the extension if
+it is protected. Injectivity of $E$ forbids at most one such object
+and the hypotheses furnish infinitely many candidates. Alternate the
+two steps and take the union of the finite matchings.
+\end{proof}
+
+With $x\etwo a$ defined by $x\in F(a)$, the two extensionalities and
+comprehension follow from injectivity of $E$ and bijectivity of $F$.
+First-language truth is unaffected by the new relation. Uniformity holds
+exactly on $U$, and the required uniformity instances follow because
+an outside representative with a protected extension belongs to its
+own extension.
+
+We also use the following induction observation. Suppose the first
+relation is extensional and has a zero $n_0$, a sequence of standard
+numerals $n_k$ with $S(n_k,n_{k+1})$, and an inductive object $w$
+whose first members are exactly the $n_k$ for $k\in\mathbb N$.
+Extensionality makes zero and each successor unique. By external
+induction every inductive object contains all the $n_k$, and testing
+the number predicate against $w$ gives the converse. The relational
+induction scheme then follows by ordinary induction on $k$ applied to
+the truth of the indicated formula at $n_k$. In particular the formula
+may mention the second membership assigned by the matching.
+
+\section{Tagged ranks and a uniform universal object}\label{sec:uv}
+
+\subsection{The ambient first-membership structure}
+
+The representation in the Lean proof uses ordinary ambient set rank.
+Put $v=\varnothing$ and let $q=\{v\}$ be a reserved marker. A good code
+is a set distinct from $q$ all of whose descendants, including itself,
+are either $v$, $q$, or sets containing $q$. Write $W_\beta$ for the good
+codes of rank below $\beta$. On good codes set $x\eone a$ when
+$a=v$ or $x\in a$ in the ambient set hierarchy. For an ordinary code
+$a\ne v$, the first members are precisely the ambient members other
+than $q$. Indeed the hereditary condition makes all those members
+good, and they have smaller rank. Every ordinary code contains $q$,
+so equality of its first extension with that of another ordinary
+code entails equality of the codes. The first extension of $v$ is
+universal, while an ordinary code cannot belong to its own first
+extension. Thus the first relation on each nonzero stage is extensional.
+
+If $D\subseteq W_\beta$ has ranks bounded by $t<\beta$, ambient Separation
+gives $D$ as a set, and $\{q\}\cup D$ represents it. This code has rank
+at most $\max(2,t+1)$ and lies in $W_\beta$ for limit $\beta>2$.
+First-subset inclusion between ordinary codes implies ambient subset
+inclusion, since both codes contain $q$, so rank is monotone for
+such inclusions. There are good codes of ranks cofinal in $\beta$:
+for $\xi<\beta$ the code of the good sets of rank below $\xi$ has
+rank $\max(2,\xi)$. The upper bound follows from the rank formula for
+inserting $q$. For the lower bound, use induction on $\xi$. When
+$\xi>2$, for every $\eta<\xi$ the corresponding code for $\eta$ has
+rank at least $\eta$ and below $\xi$, and belongs to the code for $\xi$.
+The cases $\xi\le2$ follow from the marker.
+
+The tagged empty set is $\{q\}$. Form each successor by adjoining the
+preceding code to itself. All numeral codes have finite rank, and
+the code $\{q\}\cup\{n_k:k\in\mathbb N\}$ for their collection has rank
+at most $\omega$. It supplies an inductive object with precisely the
+standard numerals for every stage above $\omega$.
+
+\subsection{Reflecting stages}
+
+Fix a finite family of first-language formulas for which uniformity
+is currently required. In the tagged language, include these formulas,
+the statements that a representative exists, and the representative
+matrices
+\[
+ \forall x\,\bigl(x\eone a\leftrightarrow\varphi(x,\bar p)\bigr).
+\]
+Close this reflection list under subformulas. For fixed such formulas,
+a reflecting limit stage above any prescribed rank can be obtained
+by iterating witness closure. From a given stage, bound the ranks of
+witnesses to all existential subformulas and of counterexamples to
+universal subformulas, over the tuples of that stage. Increase the
+bound and repeat $\omega$ times. Every finite tuple at the limit occurs
+at an earlier stage, so induction on formulas proves agreement with
+the ambient interpretation for the fixed list. To choose witnesses over a given set-sized family of tuples, first take
+the least witness rank for each successful request. Replacement bounds
+these ranks, and Choice can then be applied to the witnesses in a common
+set-sized stage. The Lean construction uses the
+same witness closure with external formula evaluation on the internal
+type of ZFC sets. Its external evaluation and ordinal supremum allow
+it to close the countable family of formula requests at once,
+including requests for representatives and counterexamples to
+representative matrices.
+
+Use $\omega_1$ successive choices of smaller reflecting limits, all
+above $\omega$, followed by a reflecting limit $\beta$ above them.
+Agreement with the ambient interpretation gives agreement between
+each selected smaller stage and $W_\beta$ for the required formulas
+and parameters that belong to the smaller stage.
+
+\subsection{Selecting sections of the ultrapower}
+
+Take the two-sorted structure on $W_\beta$ and the ordinals below $\beta$,
+with the first relation, the rank map, the rank order, and constants
+for $v$, the tagged omega, and the numerals. Equivalently the two
+sorts may be coded as a disjoint union with sort predicates.
+Index sections of its ultrapower by $i<\omega_1$. Start with a family
+of countable candidate sets $J_i$ of smaller reflecting limits whose
+order types are unbounded in $\omega_1$, for example successively
+longer countable initial segments of the selected reflecting limits.
+Use $\{i:J_i\ne\varnothing\}$ as the support. At each step refine the
+candidate sets while keeping their order types unbounded.
+\begin{enumerate}
+\item For a rank section $f$, partition each candidate set into entries
+at most $f(i)$ and entries strictly above $f(i)$. The order type is the
+ordinal sum of these two parts. One of the two families has unbounded
+order types, since a sum of two countable bounds is countable. Keep
+that family. Label $f$ high in the first case and low in the second.
+\item For an object section, partition coordinates into those where
+the section is outside the tagged omega and those where it is equal
+to each given numeral. One of the countably many pieces preserves
+unbounded order types. Otherwise the supremum of countably many
+countable ordinal bounds would bound the original family.
+\item Choose boundary sections $\ell,h$ and retain only candidates
+strictly between them. To do so, for every countable $\delta$ choose
+a distinct coordinate with candidates of order type greater than
+$1+\delta+1$. At the stage of the choice, the order types at earlier
+chosen coordinates have a countable supremum, so one can also require
+that the new order type exceed that supremum. In the chosen coordinate
+take candidates at positions $0$ and $1+\delta$ as boundaries and
+reserve the candidate at position $1+\delta+1$ beyond the upper
+boundary. Between the boundaries are the candidates at positions
+$1+\xi$ for $\xi<\delta$. Discard other coordinates. The retained order
+types remain unbounded. The boundaries are themselves new sections,
+labelled low and high respectively.
+\end{enumerate}
+
+Start with the constant sections and close under rank and under
+coordinatewise Skolem choices for existential formulas in the
+expanded language. More explicitly, schedule the constants and all
+symbol-and-finite-tuple requests fairly, using a countable enumeration
+in which each request recurs after any finite stage. On introducing a
+section, perform the applicable refinements above. At each stage also
+perform the boundary refinement. Boundary sections are included among
+the sections available for later requests. Any tuple of sections
+eventually occurs in the schedule after its entries have been
+introduced, so the union of the selected sections is closed under the
+Skolem operations. Use an arbitrary default value where a Skolem
+request has no witness at a coordinate.
+
+The descending nonempty supports generate a proper filter. Extend it
+to an ultrafilter $\mathcal U$ and take the substructure on the
+classes of selected sections in the ultrapower. By {\L}o\'s's theorem
+and the Tarski--Vaught criterion it is elementary. In detail, if an
+existential formula with selected parameters is true in the ultrapower,
+it has witnesses on a $\mathcal U$-large set of coordinates. The selected
+coordinatewise Skolem section for that tuple is a witness in the
+substructure. The resulting object and rank sorts are countable.
+For any selected object in the internal omega, the fixed colour of
+its section must be a numeral, since the outside-omega colour
+would hold on a $\mathcal U$-large set. Hence its class equals that
+numeral and the internal omega is standard in the selected structure.
+
+The low rank classes form an initial segment $C$. A low and a high
+section have strictly ordered values on the intersection of their
+classification supports, since any surviving candidate lies strictly
+above the low section and at most at the high section. This proves
+both independence from representatives and downward closure. An upper
+boundary supplies a high rank. For any already classified high rank,
+a later upper boundary is strictly smaller on its support: the
+reserved candidate above that boundary had already been at most the
+classified high rank. Thus the high side has no least rank.
+For any finitely many low ranks, a later lower boundary is strictly
+above them on its support because it was a candidate after their
+classification. Put $U=\{a:\rk(a)\in C\}$. The atom $v$ has rank zero
+and hence is low, since the high side has no least rank. First members
+of an ordinary low object are low, by rank decrease.
+
+\subsection{Transfer of representation and rank bounds}
+
+Write $M$ for the selected object sort, and use its selected rank
+order in what follows. There are objects outside $U$ avoiding any
+given finite list: the statement that some object lies above any given
+rank transfers from the ambient stage, so one can exceed a high rank
+and the finitely many ranks to avoid.
+
+Consider a first-language definable extension in $M$ whose ranks are
+bounded by a selected rank $t$. For the fixed formula defining it,
+the boundedness assertion is first-order in the expanded language.
+At almost every coordinate the corresponding ambient extension is
+bounded by that coordinate value of $t$. The tagged representation
+argument gives a representative. If $t$ is low, choose a later lower
+reflecting boundary above it. On the common support that reflecting
+ordinal, being limit and above $\omega$, also exceeds
+$\max(2,t(i)+1)$. At these coordinates there is a representative with
+rank at most the boundary. The existence of such a representative,
+with its rank comparison to the boundary, is first-order for the
+fixed formula. Transfer gives a representative in $M$ below or at the
+low boundary, hence in $U$. This proves bounded representation with
+the low-rank conclusion. Likewise, for any bounded definable extension,
+the ambient ranks have a supremum at most the given bound, including
+zero for the empty collection. The first-order statement that a
+rank is a least upper bound transfers. This proves existence of a
+least upper bound for the selected bounded definable extension.
+
+If an extension is protected and has a first representative in $M$,
+choose a later lower reflecting boundary above all its relevant free
+parameter ranks. On a large set of coordinates the representative
+matrix holds in $W_\beta$. Reflection of existence yields a
+representative in the smaller stage, and reflection of the matrix
+makes it a representative in $W_\beta$. Extensionality identifies it
+with the given representative there. Thus the given representative
+is below the lower boundary at almost every coordinate, and is low.
+Only finitely many parameter ranks enter this argument. In the named
+syntax the corresponding free-variable lemma is proved by induction
+on the formula, taking account of shadowing.
+
+\subsection{The matching and the extra axioms}
+
+A definable extension with only low objects is bounded by any high
+rank. Its least upper bound must be low: a high least upper bound
+would have a smaller high rank, still bounding all the low objects.
+Bounded representation now gives a low representative. A protected
+extension with only finitely many outside points is also bounded,
+by a high rank together with the finitely many exceptional ranks.
+It has a representative, which is low by protected reflection.
+Thus every protected unfixed extension has infinitely many outside
+points. An outside singleton cannot have a low representative:
+ordinary low objects have only low first members and $v$ has all
+objects as first members. The singleton is bounded and has a
+representative, so protected reflection shows it is unprotected.
+All the hypotheses of Lemma~\ref{lem:match} hold.
+
+Use the assigned second membership and the standard omega observation
+to obtain the base schemes with the chosen uniformity instances.
+The atom $v$ is uniform and universal. For $\Pa$, the ranks of any
+two inputs are bounded by their maximum and the formula $x=a\lor x=b$
+is first-language. For $\UP$, when $a=v$ all objects are first subsets
+and $v$ itself has the required extension. For an ordinary uniform
+$a$, no first subset $b$ is the atom and subset rank monotonicity
+bounds $\rk(b)$ by the low rank of $a$. Bounded representation gives
+a uniform first-powerset. For $\CU$, if all second members of $a$ are
+low then $F(a)$ has a low first representative $b$. Here
+$F(b)=E(b)=F(a)$, so injectivity gives $a=b$ and $a$ is uniform.
+
+\subsection{Closing the uniformity scheme}
+
+For each finite set of uniformity formulas take the model just
+constructed, with the other schemes and principles already holding.
+Order these finite sets by inclusion. Their tails have the finite
+intersection property, so choose an ultrafilter containing all tails
+and form the ultraproduct. Each uniformity instance holds on the tail
+containing its formula. Every other axiom instance holds at all
+coordinates. {\L}o\'s's theorem gives the complete theory in the
+nonempty ultraproduct. This proves Theorem~\ref{thm:uv}.
+
+\section{First-subset uniformity in a rank hull}\label{sec:us}
+
+\subsection{Witness closure and the represented cut}
+
+In this construction the first relation is inherited from ordinary
+ambient membership on ZFC sets. We use external satisfaction for the
+first-language formulas on the ambient Lean type of ZFC sets. For a
+formula with a distinguished first variable and a finite parameter
+list, use the following four tests on a candidate $x$:
+\begin{enumerate}
+\item $x$ is a counterexample to the formula.
+\item $x$ is a set representative of the entire ambient extension.
+\item $x$ witnesses a disagreement between the ambient membership
+extension of an indicated object and the formula's extension.
+\item $x$ satisfies the formula and lies outside a specified set and
+a finite list of forbidden values.
+\end{enumerate}
+Each test has finitely many set inputs in addition to its formula.
+Choose a witness when the test is satisfiable and use the empty set
+otherwise. Choices for tests of the first three types are independent
+of the avoid set and the forbidden list.
+
+Let $o_0$ be the successor of the rank of the ambient omega set.
+Given $o_n$, apply the choice operation to all queries with parameters
+in $V_{o_n}$ and with empty avoid set and forbidden list. Use the
+successor of the maximum of $o_n$ and the rank of the set of chosen
+values for $o_{n+1}$. This is defined in the Lean construction
+because the types of formulas, queries and finite tuples from each
+$V_{o_n}$ are small in the ambient ZFC-set representation. Thus the
+chosen values have an ambient set range. Put
+\[
+ C_0=\bigcup_{n<\omega}V_{o_n}.
+\]
+This countable union of stages also has an ambient set representative.
+Each finite list from $C_0$ lies together in an earlier stage, so
+every satisfiable test with parameters in $C_0$ of the first three types
+has a witness in $C_0$. Ordinary membership lowers rank and ordinary
+subsethood weakly lowers rank. Consequently $C_0$ is transitive and
+closed downward under ambient subsets. It contains omega and all the
+finite von Neumann ordinals.
+
+Let $M_0$ be the witness hull of the standard numerals and omega.
+Start from these objects and at each step adjoin the chosen witnesses
+to all four types of tests with parameters and forbidden lists from
+the current stage, using $C_0$ as the avoid set. Each step preserves
+countability and the union of the stages is countable. Every finite
+tuple eventually occurs together. This proves witness closure of the
+hull for these tests. Interpret $\eone$ as ordinary membership on
+$M_0$ and designate $U=M_0\cap C_0$ as the intended uniform part.
+
+Truth of a first-language formula on $M_0$ agrees with ambient
+truth for parameters from $M_0$. The atomic and Boolean cases
+are immediate. To prove the universal case, any ambient failure
+produces a counterexample in $M_0$ by the first test. Existential
+quantification follows by classical duality. More specifically, if
+the first trace $E(a)$ of a hull object agrees with a definable
+extension on the hull, the third test shows that $a$ represents
+the corresponding ambient extension. Otherwise a disagreement
+would appear already on the hull. This also shows that $E$ is
+injective by applying the observation to the defining membership
+formula for another object.
+
+\subsection{The assignment of second extensions}
+
+Use the first-language formulas with arbitrary finite parameter
+lists from the hull to form $\mathcal D$. Protect all extensions
+that have a definition with parameters from $U$. Fix $F(a)=E(a)$
+for $a\in U$. If the ambient extension of a protected definition
+has a representative, the second test produces a representative
+in $C_0$ and one in $M_0$. Ambient extensionality makes these
+representatives equal, placing the representative in $U$.
+Conversely, a first-trace representative in $M_0$ gives an ambient
+representative by the disagreement test.
+
+If a protected extension is unfixed, its ambient class has no set
+representative. For each finite forbidden list it has a point
+outside $C_0$ and the list, since otherwise Separation within the
+union of $C_0$ and the finite list would represent the class. The
+fourth test places such a point in the hull, giving the required
+fresh outside witnesses. The same argument applied to the ambient
+universal class supplies infinitely many outside points overall.
+Indeed a set representing that class would contain itself.
+
+For an outside singleton, the representative test applied to the
+singleton predicate gives a hull representative of the ambient
+singleton. A fixed representation of that first trace would require
+the representative to be in $C_0$, forcing the outside point into
+$C_0$ by transitivity and trace extensionality. Protection would
+likewise force a representative in $U$. Hence every outside
+singleton is definable, unfixed and unprotected.
+Lemma~\ref{lem:match} now supplies the second relation on the hull.
+It gives both extensionalities, full first-language comprehension
+and corrected uniformity with all the required parameters.
+
+\subsection{Induction, subset uniformity and pairing}
+
+Since the hull contains actual omega and its numerals, omega is
+inductive and its first members are the standard numerals. Apply the
+induction observation from Section~2 to obtain relational induction
+for both membership relations. Ambient membership is well-founded,
+and restricting it to the hull yields first-membership set induction
+for every formula, including formulas involving second membership.
+This extra property is a feature of the model. The axioms of the
+closed theory in the theorem are the base schemes, $\US$ and $\Pa$.
+
+If $a$ is uniform and $b\sone a$, the assumed trace inclusion implies
+ambient inclusion. Any missing ambient inclusion would give, by the
+first test applied to the implication between membership atoms, a
+counterexample in the hull. Since $a\in C_0$, closure under ambient
+subsets gives $b\in C_0$. Thus $b\in U$ and is uniform. This is $\US$.
+
+For arbitrary $a,b\in M_0$, the ambient pair $\{a,b\}$ witnesses the
+representative test for $x=a\lor x=b$. The hull therefore contains
+a representative of the pair predicate. Its first trace is the pair
+on $M_0$. This proves $\Pa$ on exactly the hull used for $\US$ and
+the other schemes.
+
+\subsection{The mixed singleton bijection}
+
+This part works in any model of the base schemes and $\Pa$.
+First pairing and first extensionality give unique first singletons
+$\{x\}_1$ and unique Kuratowski codes
+$\langle x,y\rangle_1=\{\{x\}_1,\{x,y\}_1\}_1$.
+Equality of two ordered-pair codes forces equality of their first
+coordinates: the unique common first member of all the inner sets
+is the first coordinate. The union of the inner extensions has
+exactly the first and second coordinates as elements, so equality
+of codes also determines the second coordinate. These statements
+cover coincident coordinates as well. This decoding uses comparisons
+of extensions and requires no internal intersection or union axiom.
+
+Let $\operatorname{Sing}_1(x,y)$ assert that the first members of $y$
+are exactly $x$. Let $\operatorname{PairCode}_1(x,y,p)$ assert that $p$ has
+the displayed Kuratowski code. Both are first-language
+predicates, using only equality and first membership. By three
+second-comprehension instances there are $V,I,G$ with
+\begin{align*}
+ F(V)&=M_0,\\
+ F(I)&=\{y:\exists x\ \operatorname{Sing}_1(x,y)\},\\
+ F(G)&=\{p:\exists x,y\,(\operatorname{Sing}_1(x,y)
+                         \land\operatorname{PairCode}_1(x,y,p))\}.
+\end{align*}
+In the relation read from $G$, the pair $(x,y)$ occurs if and only
+if $\operatorname{Sing}_1(x,y)$. One direction is pair decoding
+and the other is existence of an ordered-pair code. This relation is
+total and single-valued on $F(V)$. If two values are equal, their
+unique first members are equal, which gives injectivity. Surjectivity
+onto $F(I)$ holds by its defining formula. This is precisely the
+mixed bijection in the theorem.
+
+\subsection{Closed sentences and syntactic consistency}
+
+Universal closure of each instance over its finitely many free
+parameters gives the closed theory. In the scoped syntax the
+interpretation of a quantifier extends the valuation by one component.
+The interpretation of the closed comprehension sentence therefore
+gives the comprehension clause in Section~1, and the interpretation
+of the closed uniformity sentence gives the same clause with the
+uniformity and self-test premises. Interpreting zero, successor and
+inductiveness as defined there gives the displayed relational induction
+scheme. Extensionality, $\US$ and $\Pa$ have the direct interpretations
+stated above. This proves satisfaction of the closed theory by the
+constructed hull. In Lean these interpretations are the
+\texttt{satisfies\_iff\_original} and \texttt{satisfies\_correct} bridges.
+
+Soundness for the declared calculus is proved by induction on
+derivations. Theory axioms are true by satisfaction, the implicational
+and classical axiom schemas are truth-valid, and modus ponens
+preserves truth. Generalization extends the arbitrary valuation by
+an arbitrary element. Universal instantiation is its specialization to
+the value of the substituting variable. The quantifier distribution
+and vacuity axioms follow by holding fixed the parameters outside
+the new bound variable. Reflexivity and substitution use actual
+equality and the formula substitution lemma. This gives truth under
+every assignment for every derived formula. A closed derivation of
+falsity would therefore make falsity true in the nonempty hull, a
+contradiction. This completes Theorem~\ref{thm:us}.
+
+\section{Formalization and scope}
+
+The statements and proof dependencies are in one Lean repository
+\cite{destformal}, using Lean and Mathlib 4.36.0
+\cite{lean4,mathlib}. The endpoint for Theorem~\ref{thm:uv} is
+\nolinkurl{DESTUVPairing.exists_model_with_pairing}. The main steps in
+Section~\ref{sec:uv} are implemented in the modules
+\texttt{TaggedHierarchy}, \texttt{TaggedReflection}, \texttt{RankSelection},
+\texttt{SelectedUltraproduct}, \texttt{SelectedFrame}, \texttt{MatchingModel}
+and \texttt{Compactness}. The endpoints for Theorem~\ref{thm:us} are
+\nolinkurl{DESTUSPairing.exists_US_pairing_model} and
+\nolinkurl{DESTUSPairing.consistent_US_pairing}. Its cut, hull and extension
+assignment are in \texttt{DEST.RankCut}, \texttt{DEST.Hull} and
+\texttt{DEST.RankModel}. The mixed graph and closed-theory bridge are in
+\texttt{DEST.USPairing}. Standard background for ultrapowers and
+elementarity is given in \cite{hodges}, and the ambient rank and
+reflection arguments use the usual conventions of \cite{jech}.
+
+For both model endpoints and the stated syntactic consistency
+endpoint, Lean's axiom report lists
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The combined repository passed the native check at trust level zero,
+the two formal semantic audit suites, and the independent kernel
+checks. The local Comparator run used reduced isolation because
+Bubblewrap could not create a nested namespace on the host. The
+formal conclusions are model existence in Lean's classical
+foundations and, for Theorem~\ref{thm:us}, soundness-based consistency
+in the specified calculus. They do not encode an arithmetized
+implication from the consistency of ZF or ZFC.
+
+\section*{Declaration of AI assistance}
+
+OpenAI Codex, an AI assistant, helped develop and implement the Lean
+formalizations, execute and interpret the verification runs, and draft
+and edit this manuscript from the formal source and accompanying
+mathematical notes. The author is responsible for the final manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{destformal}
+Z. Al-Johar, \emph{Unrestricted Pairing in Two Extensions of DEST},
+accompanying Lean source repository, 2026. The development is available
+as a supplementary source archive.
+
+\bibitem{hodges}
+W. Hodges, \emph{Model Theory}, Encyclopedia of Mathematics and its
+Applications, vol.~42, Cambridge University Press, 1993.
+
+\bibitem{jech}
+T. Jech, \emph{Set Theory: The Third Millennium Edition, Revised and
+Expanded}, Springer, 2003.
+
+\bibitem{lean4}
+L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming
+language, in \emph{Automated Deduction---CADE 28}, Lecture Notes in
+Computer Science, vol.~12699, Springer, 2021, pp.~625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{mathlib}
+The mathlib Community, The Lean mathematical library, in
+\emph{Proceedings of the 9th ACM SIGPLAN International Conference on
+Certified Programs and Proofs}, ACM, 2020, pp.~367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\end{thebibliography}
+\end{document}
