@@ -1,0 +1,42 @@
+✖ [2204/2239] Building MLEST.Specification (1.3s)
+warning: MLEST/Specification.lean: imports `Mathlib.ModelTheory.Satisfiability` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.ModelTheory.Encoding` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.ModelTheory.Ultraproducts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Order.Filter.Ultrafilter.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Data.Set.Countable` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Data.Finset.Sort` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Tactic.DeriveCountable` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/workspace/work/MLEST_Adjacent_Completion/.lake/packages/Cli/.lake/build/lib/lean:/workspace/work/MLEST_Adjacent_Completion/.lake/packages/batteries/.lake/build/lib/lean:/workspace/work/MLEST_Adjacent_Completion/.lake/packages/Qq/.lake/build/lib/lean:/workspace/work/MLEST_Adjacent_Completion/.lake/packages/aesop/.lake/build/lib/lean:/workspace/work/MLEST_Adjacent_Completion/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/work/MLEST_Adjacent_Completion/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/work/MLEST_Adjacent_Completion/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/work/MLEST_Adjacent_Completion/.lake/packages/plausible/.lake/build/lib/lean:/workspace/work/MLEST_Adjacent_Completion/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/work/MLEST_Adjacent_Completion/.lake/build/lib/lean /workspace/work/toolchain/lean-4.36.0-linux/bin/lean /workspace/work/MLEST_Adjacent_Completion/MLEST/Specification.lean -o /workspace/work/MLEST_Adjacent_Completion/.lake/build/lib/lean/MLEST/Specification.olean -i /workspace/work/MLEST_Adjacent_Completion/.lake/build/lib/lean/MLEST/Specification.ilean -c /workspace/work/MLEST_Adjacent_Completion/.lake/build/ir/MLEST/Specification.c --setup /workspace/work/MLEST_Adjacent_Completion/.lake/build/ir/MLEST/Specification.setup.json --json
+error: MLEST/Specification.lean:90:4: `MLEST.Formula.below` has already been declared
+error: MLEST/Specification.lean:116:19: Function expected at
+  Formula.below p
+but this term has type
+  Sort (max (u + 1) ?u.11)
+
+Note: Expected a function because this term is being applied to the argument
+  n
+error: MLEST/Specification.lean:119:19: Function expected at
+  Formula.below p
+but this term has type
+  Sort (max (u + 1) ?u.11)
+
+Note: Expected a function because this term is being applied to the argument
+  n
+error: MLEST/Specification.lean:132:19: Function expected at
+  Formula.below p
+but this term has type
+  Sort (max (u + 1) ?u.10)
+
+Note: Expected a function because this term is being applied to the argument
+  2
+⚠ [2221/2239] Ran MLEST.Reference
+warning: MLEST/Reference.lean: imports `Mathlib.ModelTheory.Satisfiability` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Reference.lean: imports `Mathlib.ModelTheory.Encoding` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2225/2239] Ran MLEST.Countability
+warning: MLEST/Countability.lean: imports `Mathlib.Tactic.DeriveCountable` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2227/2239] Ran MLEST.Ultrapower
+warning: MLEST/Ultrapower.lean: imports `Mathlib.ModelTheory.Ultraproducts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Ultrapower.lean: imports `Mathlib.Order.Filter.Ultrafilter.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Some required targets logged failures:
+- MLEST.Specification
+error: build failed

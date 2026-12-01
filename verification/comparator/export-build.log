@@ -1,0 +1,254 @@
+Challenge.lean: OK
+verification/Specification.original: OK
+⚠ [2204/2236] Replayed MLEST.Specification
+warning: MLEST/Specification.lean: imports `Mathlib.ModelTheory.Satisfiability` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.ModelTheory.Encoding` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.ModelTheory.Ultraproducts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Order.Filter.Ultrafilter.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Data.Set.Countable` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Data.Finset.Sort` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Tactic.DeriveCountable` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2205/2236] Ran MLEST.Specification:irArts
+warning: MLEST/Specification.lean: imports `Mathlib.ModelTheory.Satisfiability` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.ModelTheory.Encoding` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.ModelTheory.Ultraproducts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Order.Filter.Ultrafilter.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Data.Set.Countable` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Data.Finset.Sort` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Specification.lean: imports `Mathlib.Tactic.DeriveCountable` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2212/2236] Replayed MLEST.Pool
+warning: MLEST/Pool.lean:31:29: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp at hx
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [2218/2236] Replayed MLEST.Reference
+warning: MLEST/Reference.lean: imports `Mathlib.ModelTheory.Satisfiability` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Reference.lean: imports `Mathlib.ModelTheory.Encoding` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Reference.lean:40:0: Definition `MLEST.Reference.structureOf` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+warning: MLEST/Reference.lean:103:44: This simp argument is unused:
+  Function.comp_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [overwrite, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: MLEST/Reference.lean:120:44: This simp argument is unused:
+  Function.comp_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [overwrite, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: MLEST/Reference.lean:146:39: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [mapFormula]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: MLEST/Reference.lean:299:34: This simp argument is unused:
+  Function.comp_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [overwrite, v, prm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: MLEST/Reference.lean:349:11: This simp argument is unused:
+  eQ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [aQ, uniformF_realize]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [2219/2236] Ran MLEST.Reference:irArts
+warning: MLEST/Reference.lean: imports `Mathlib.ModelTheory.Satisfiability` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Reference.lean: imports `Mathlib.ModelTheory.Encoding` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2222/2236] Replayed MLEST.Countability
+warning: MLEST/Countability.lean: imports `Mathlib.Tactic.DeriveCountable` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2223/2236] Ran MLEST.Countability:irArts
+warning: MLEST/Countability.lean: imports `Mathlib.Tactic.DeriveCountable` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2224/2236] Replayed MLEST.Ultrapower
+warning: MLEST/Ultrapower.lean: imports `Mathlib.ModelTheory.Ultraproducts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Ultrapower.lean: imports `Mathlib.Order.Filter.Ultrafilter.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Ultrapower.lean:156:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Ultrapower.lean:157:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+⚠ [2225/2236] Ran MLEST.Ultrapower:irArts
+warning: MLEST/Ultrapower.lean: imports `Mathlib.ModelTheory.Ultraproducts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MLEST/Ultrapower.lean: imports `Mathlib.Order.Filter.Ultrafilter.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2226/2236] Replayed MLEST.Elementary
+warning: MLEST/Elementary.lean:12:39: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [mapFormula]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: MLEST/Elementary.lean:18:58: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [mapFormula, MLEST.Formula.good]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: MLEST/Elementary.lean:72:17: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [2228/2236] Replayed MLEST.Enlargement
+warning: MLEST/Enlargement.lean:26:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Enlargement.lean:27:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Enlargement.lean:28:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Enlargement.lean:29:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Enlargement.lean:38:4: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Enlargement.lean:48:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Enlargement.lean:51:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Enlargement.lean:55:8: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: MLEST/Enlargement.lean:57:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Enlargement.lean:62:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Enlargement.lean:108:15: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: MLEST/Enlargement.lean:108:15: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [2230/2236] Replayed MLEST.Limit
+warning: MLEST/Limit.lean:14:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Limit.lean:15:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Limit.lean:17:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+⚠ [2232/2236] Replayed MLEST.Soundness
+warning: MLEST/Soundness.lean:257:24: This simp argument is unused:
+  Function.comp_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hxy]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: MLEST/Soundness.lean:271:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: MLEST/Soundness.lean:272:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Build completed successfully (2236 jobs).
+ComparatorReference.lean:5:8: warning: declaration uses `sorry`

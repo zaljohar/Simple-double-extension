@@ -1,0 +1,4 @@
+'MLEST.positive_only' depends on axioms: [propext, Quot.sound]
+'MLEST.Reference.recode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.induction_congr' depends on axioms: [propext, Quot.sound]
+'MLEST.Reference.derives_sound' depends on axioms: [propext, Classical.choice, Quot.sound]

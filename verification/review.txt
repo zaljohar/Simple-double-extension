@@ -1,0 +1,28 @@
+Original archive: FAIL. Its two frozen-file checksums and static scan pass.
+Lean 4.36.0 automatically declares MLEST.Formula.below. The specification
+then tries to declare a predicate with that same name. The collision was
+reproduced by elaborating the unchanged specification body with a smaller
+set of Mathlib imports because the full Mathlib cache did not fit locally.
+
+Corrected candidate: build and local proof checks pass. The specification
+diff is confined to the imports and the predicate identifier plus its
+references. Challenge.lean was preserved. The package retains the original
+frozen.sha256 so that the corrected file cannot be mistaken for the original.
+
+Build: lake build Challenge MLEST
+Audits: lake env lean --trust=0 AuditPartial.lean and AuditFinal.lean
+All six final declarations use only propext, Classical.choice, Quot.sound.
+
+Checker export:
+lake env leanexport MLEST -- MLEST.exists_model MLEST.reference_consistent MLEST.Reference.enlarge_stage MLEST.Reference.limit_exists MLEST.Reference.reference_model_iff MLEST.Reference.derives_sound
+
+leanchecker-paranoid, con-leche (verified), con-ron (verified), lean4lean
+and NanoDa all accepted that export with exit status 0. The raw logs are
+included. Lake's combined sandboxed check was blocked by a nested bwrap
+UID-mapping error, so these executables were invoked directly inside
+the existing workspace sandbox.
+
+Official comparator: blocked. The archive provides no trusted comparator
+configuration or viable original challenge export. The seven independent
+semantic audits have no official pass. Historical status placeholders in
+this archive record the original gates and do not include the results above.

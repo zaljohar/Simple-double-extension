@@ -1,0 +1,28 @@
+MLEST.matching_exists.{u, v} {X : Type u} {Y : Type v} (R : X → Y → Prop) (hl : ∀ (x : X), MLEST.Fresh (R x))
+  (hr : ∀ (y : Y), MLEST.Fresh fun x => R x y) (ex : MLEST.Enumeration X) (ey : MLEST.Enumeration Y) :
+  ∃ f, Function.Bijective f ∧ ∀ (x : X), R x (f x)
+MLEST.build_map.{u} {A : Type u} {old : A → Set A} {D : Set (Set A)} {P : Set A → Prop} {pool : Set A}
+  (F : MLEST.Frame old D P pool) : Nonempty (MLEST.MapResult old D P pool)
+MLEST.frame_of_enlargement.{u} {A : Type u} (m : MLEST.Membership A) (n : ℕ) (hn : 2 ≤ n) (small : Set A)
+  (H : MLEST.EnlargementData m n small) :
+  MLEST.Frame (MLEST.oldMap m n) (MLEST.DefFamily m n) (MLEST.Protected m n (MLEST.finitePool m n small))
+    (MLEST.finitePool m n small)
+MLEST.extend_at_level.{u} {A : Type u} (m : MLEST.Membership A) (n : ℕ) (hn : 2 ≤ n) (pool : Set A)
+  (F : MLEST.Frame (MLEST.oldMap m n) (MLEST.DefFamily m n) (MLEST.Protected m n pool) pool) :
+  ∃ m', (∀ i < n, m' i = m i) ∧ MLEST.AtLevel m' n
+MLEST.advance {d : ℕ} (hd : 1 ≤ d) (I : MLEST.StepInput d) : Nonempty (MLEST.FiniteStage (d + 1))
+MLEST.finite_models_conditional (base : MLEST.BaseObligation) (enlarge : MLEST.EnlargementObligation) (d : ℕ) :
+  1 ≤ d → Nonempty (MLEST.FiniteStage d)
+MLEST.model_exists_conditional (base : MLEST.BaseObligation) (enlarge : MLEST.EnlargementObligation)
+  (limit : MLEST.LimitObligation) : MLEST.ModelExists
+'MLEST.matching_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.build_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.frame_of_enlargement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.extend_at_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.model_exists_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+MLEST.Base.base_exists : MLEST.BaseObligation
+'MLEST.Base.base_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+MLEST.model_exists_conditional_on_enlargement_limit (enlarge : MLEST.EnlargementObligation)
+  (limit : MLEST.LimitObligation) : MLEST.ModelExists
+'MLEST.model_exists_conditional_on_enlargement_limit' depends on axioms: [propext, Classical.choice, Quot.sound]

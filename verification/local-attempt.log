@@ -1,0 +1,4 @@
+MLEST/Specification.lean: OK
+Challenge.lean: OK
+Source scan passed (not a proof check).
+BLOCKED: Lean and/or Lake not installed.

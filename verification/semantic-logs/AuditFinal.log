@@ -1,0 +1,14 @@
+MLEST.Reference.enlarge_stage (d : ℕ) (hd : 1 ≤ d) (S : MLEST.FiniteStage d) : Nonempty (MLEST.StepInput d)
+MLEST.Reference.limit_exists : MLEST.LimitObligation
+MLEST.Reference.reference_model_iff {A : Type} [Nonempty A] [MLEST.Reference.L.Structure A] :
+  (∀ s ∈ MLEST.Reference.referenceTheory, A ⊨ s) ↔ MLEST.Theory (MLEST.Reference.membershipOf A)
+MLEST.Reference.derives_sound {A : Type} [Nonempty A] [MLEST.Reference.L.Structure A]
+  (hT : ∀ s ∈ MLEST.Reference.referenceTheory, A ⊨ s) {α : Type} {Γ : List (MLEST.Reference.L.Formula α)}
+  {p : MLEST.Reference.L.Formula α} (h : MLEST.Reference.Derives α Γ p) (w : α → A) :
+  (∀ q ∈ Γ, q.Realize w) → p.Realize w
+'MLEST.exists_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.Reference.enlarge_stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.Reference.limit_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.Reference.reference_model_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.Reference.derives_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MLEST.reference_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]

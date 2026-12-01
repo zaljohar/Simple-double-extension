@@ -1,0 +1,5 @@
+MLEST/Specification.lean: OK
+Challenge.lean: OK
+Static source scan: no matching admission/declaration tokens
+Lean unavailable
+Lake unavailable

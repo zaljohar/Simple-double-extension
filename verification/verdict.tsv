@@ -1,0 +1,6 @@
+lock	status	reason
+1 Comparator+Mathlib	NOT_RUN	Official comparator harness not installed/configured
+2 leanchecker-paranoid	NOT_RUN	Official checker not installed/configured
+3 con-leche	NOT_RUN	Official checker not installed/configured
+4 con-ron	NOT_RUN	Official checker not installed/configured
+5 NanoDa+lean4lean	NOT_RUN	Official checker not installed/configured

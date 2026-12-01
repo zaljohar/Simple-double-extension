@@ -1,0 +1,37 @@
+Lean 4.36.0 comparator record
+
+Target: MLEST.exists_model.
+Reference: the uploaded Challenge.lean and original specification, checked
+against frozen.sha256. The reference specification was compiled separately
+from the proof project. Its explicit imports replace the Mathlib umbrella,
+and the predicate .below is renamed .belowLevel. The export script demands
+byte-for-byte agreement with the repaired solution specification after
+those edits. The challenge's ReferenceModelTarget is defined as ModelExists,
+so the comparator fixture uses that definitional unfolding for its theorem
+statement. Its placeholder proof appears solely in the challenge export.
+
+Policy: config.json was reconstructed from the supplied fixture and the
+standard axiom allowlist. The files carry no third-party approval.
+
+Evidence: comparator.log and exit-status.txt record Lake's verdict. Both
+binary-export inputs are included as NDJSON, with exports.sha256 recording
+their digests. export-build.log records the reference and solution export
+build. sandboxed.log records the original run, where statement and axiom
+comparison reached kernel replay, but nested bubblewrap failed at UID mapping.
+
+Reproduction with normal sandbox support, from the project root:
+  (cd verification/comparator && sha256sum -c exports.sha256)
+  lake comparator --config verification/comparator/config.json \
+    --challenge-from-export verification/comparator/challenge.ndjson \
+    --solution-from-export verification/comparator/solution.ndjson --paranoid
+
+To regenerate both inputs with the pinned Mathlib dependencies:
+  bash scripts/comparator-exports.sh /path/to/export-directory
+
+The recorded fallback adds --inadvisably-no-sandbox to the comparator
+command. The outer workspace sandbox remained active. Lake emits its
+own warning for this fallback. The archived result concerns the supplied
+exports and the local comparison policy.
+
+Recorded verdict: PASS (local), exit status 0. Lean default, Lean paranoid,
+lean4lean, NanoDa, con-leche and con-ron accepted the solution export.

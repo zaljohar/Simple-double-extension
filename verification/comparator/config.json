@@ -1,0 +1,7 @@
+{
+  "challenge_module": "ComparatorReference",
+  "solution_module": "MLEST",
+  "theorem_names": ["MLEST.exists_model"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

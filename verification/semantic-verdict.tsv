@@ -1,0 +1,8 @@
+audit	status	evidence
+S1	PASS (local)	Syntax review and positive_only
+S2	PASS (local)	Normalized original fixture and axiom-by-axiom review
+S3	PASS (local)	Structural coverage, recode and reference_model_iff
+S4	PASS (local)	Checked enlargement, limit and unconditional model theorem
+S5	PASS (local)	Frozen natural-object and induction review, induction_congr
+S6	PASS (local)	Pinned dependencies, source hashes and kernel axiom allowlist
+S7	PASS (local)	Classical deduction rule review and checked syntactic consistency

@@ -1,0 +1,123 @@
+Local semantic audit of the repaired adjacent MLEST candidate
+
+Baseline
+The original specification is preserved as a review fixture with its
+original SHA-256. Restoring the umbrella import and reversing the uniform
+predicate rename reproduces that file byte for byte. The original
+Challenge.lean also matches its checksum. The executable specification
+uses the exact original predicates after that name-only normalization.
+This is a local source and proof review against the supplied fixture.
+
+S1 — Language fidelity
+PASS. The language has equality, variable-only terms and binary membership.
+Formula.belowLevel restricts every membership atom to 1 <= i < n. In translate,
+each quantifier lifts all existing names and all literal parameters into the
+left summand, changes only the bound variable's entry in the name map, and
+quantifies over the new right summand. Thus even a repeated binder shadows
+only its own lexical scope. translate_realize proves the valuation statement
+for arbitrary initial name maps. The fixed schema binders use the right
+summand; parameter labels use the left. Index 0 is used as an enlargement
+marker. The target codes use only positive indices, and AuditSemantic proves
+that changing relation 0 cannot affect Theory.
+
+S2 — Axiom fidelity
+PASS. For every positive n there is extensionality. For n >= 2, comprehension
+uses all formulas below n. A representative with uniform parameters becomes
+uniform when its n-extension omits itself. U equates exactly n-1 and n.
+UV requires a preceding universal object satisfying U. UP uses inclusion
+of preceding extensions for both the input and the power object, and requires
+both objects to satisfy U. UC quantifies over every object and tests all
+members at n, with no cardinality, parameter or definability guard.
+The reified formulas for these clauses have matching realization lemmas in
+Reference.lean. target_valid and frozen_of_reference_model cover each
+clause in opposite directions. The extra stage codes for finite sets and
+the universal object are rejected by Code.target.
+
+S3 — Schema completeness
+PASS. Translate an ordinary unary formula by assigning natural-number
+names to its bound variables, using a distinct name for its distinguished
+free variable, and using literal parameters for its other free variables.
+A variable occurrence is translated using the innermost binder in scope
+or its free-variable assignment. The inductive clauses are identity on the
+logical meaning of equality, membership, connectives and quantifiers.
+A primitive falsum, if present, can be represented by x != x using the
+distinguished variable, including for a formula independent of x.
+Conversely the frozen language's all-variables-to-x valuation is realized
+by mapping exactly its unbound variable occurrences to x. No membership
+index changes under these constructions. Parameters are finite because the
+syntax tree is finite. The recode theorem labels their occurrences by first
+positions and decodes them, preserving every language bound. Universal
+closure binds the finite support and allows all assignments to it.
+reference_model_iff proves both directions for arbitrary nonempty structures.
+The ordinary-syntax coverage argument here is a structural argument on paper.
+
+S4 — Model integrity
+PASS. Base.base_exists supplies the nonempty first stage.
+enlarge_stage obtains a countable elementary hull of a marked ultrapower
+and transfers the positive-language stage facts. The marked diagonal and
+the avoidance argument ensure fresh points for infinite definable sets
+with hull parameters. The pool construction and back-and-forth matching
+verify the next-level clauses. advance consumes the enlargement data
+constructed by enlarge_stage. limit_exists uses a nonprincipal ultraproduct
+of the finite stages, with each fixed axiom holding on a cofinal tail.
+exists_model discharges both obligations and gives one nonempty carrier
+for every relation, with no model-existence hypothesis.
+
+S5 — Induction fidelity
+PASS. Formula.belowLevel 2 allows precisely membership 1 and equality.
+NatObj uses the original Ord, Zero and Succ definitions. ordF matches the
+transitivity, transitive members, irreflexivity, comparability and represented
+subset minimum clauses; natF adds the original zero-or-successor clauses.
+indF_realize pairs those formulas with the original induction premises and
+conclusion. The base model proves the natural objects are the numerals and
+uses ordinary induction there. Elementary transfer and the ultraproduct
+preserve the first-order instances without requiring the later models'
+natural objects to be externally standard.
+
+S6 — Assumptions and dependencies
+PASS when the runner succeeds. It verifies the baseline and reviewed-source
+hashes, matches local clean dependency checkouts to the pinned manifest,
+checks the Lean version, runs the static scan, builds the candidate and
+runs both trust-zero audits. The transitive axiom reports are checked against
+the allowlist propext, Classical.choice, Quot.sound. The model and consistency
+endpoints are unconditional. No consistency of the target theory is assumed.
+
+S7 — Ordinary first-order logic and syntactic consistency
+PASS by rule-by-rule review and the kernel soundness audit.
+Use classical natural deduction in the primitive basis falsum, implication
+and universal quantification, with equality. The other classical connectives
+and existential quantification are their usual definitions in that basis.
+Assumption and theory-leaf rules are hyp and ax. Implication introduction
+discharges the head assumption, implication elimination is modus ponens,
+and reductio and explosion are classicalRule and botE. Context weakening,
+exchange and contraction are admissible because hyp uses membership:
+induct on the derivation, lifting the context inclusion through cons
+at discharged assumptions and map at fresh-variable rules.
+Every term in this relational signature is a variable. Universal elimination
+and equality substitution replace the designated variable by a term using
+capture-avoiding relabeling. Reflexivity is available for every term.
+For universal introduction, alpha-rename the eigenvariable to the new
+right-summand name, with all old variables in the left summand. The eigenvariable
+does not occur in the open assumptions. To encode ordinary proof nodes with
+additional temporary parameters, extend the variable type one fresh name at a
+time. When such a parameter occurs in neither the assumptions nor the
+conclusion, discharge it with freshE. The same renaming under binders keeps
+each temporary name distinct. Every ordinary finite derivation can therefore
+be read from its conclusion toward its premises and encoded by these rules.
+A closed contradiction starts with variable type Empty and an empty context.
+The freshE rule was added in this review to account for ordinary nonempty
+domains, including closed deductions that need a temporary instantiation
+variable. Its soundness uses Nonempty A to assign the new parameter.
+Lean checks derives_sound and reference_consistent, which asserts
+non-derivability of falsum. The correspondence with textbook natural
+deduction above is a mathematical review rather than a second formal calculus.
+
+Scope
+These verdicts are local semantic audit results against the supplied theory.
+The archive did not contain an external adjudication rubric or a trusted
+comparator configuration. Its original checksum is recorded as provenance.
+
+The reviewed model and consistency endpoints, model correspondence and
+deduction soundness were exported together after the S7 change. All five
+checker binaries accepted that export. The export digest and checker logs
+are in semantic-logs. These runs supplement the local semantic review.
