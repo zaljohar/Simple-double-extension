@@ -1,0 +1,58 @@
+name: Verify MLEST comparator
+
+on:
+  push:
+    paths:
+      - .github/workflows/verify-mlest.yml
+      - MLEST-comparator-audit.zip
+      - verification/comparator/solution.ndjson.gz
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comparator:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Lean 4.36.0 and Bubblewrap
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap zstd
+          curl -fsSL --retry 3 \
+            https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst \
+            -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+
+      - name: Unpack and verify the proof exports
+        shell: bash
+        run: |
+          project="$RUNNER_TEMP/MLEST_Adjacent_Completion"
+          unzip -q MLEST-comparator-audit.zip -d "$RUNNER_TEMP"
+          comparator="$project/verification/comparator"
+          gzip -dc verification/comparator/solution.ndjson.gz > "$comparator/solution.ndjson"
+          cd "$comparator"
+          sha256sum -c exports.sha256
+
+      - name: Run the MLEST comparator
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/MLEST_Adjacent_Completion"
+          lake comparator --paranoid \
+            --config verification/comparator/config.json \
+            --challenge-from-export verification/comparator/challenge.ndjson \
+            --solution-from-export verification/comparator/solution.ndjson \
+            2>&1 | tee "$RUNNER_TEMP/mlest-comparator.log"
+
+      - name: Save the comparator log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MLEST-comparator-log
+          path: ${{ runner.temp }}/mlest-comparator.log
+          if-no-files-found: ignore
