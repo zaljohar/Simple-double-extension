@@ -1,0 +1,749 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!55!black,pdftitle={Double Extension Set Theory: Exact Arithmetic Strength and a Direct Consistency Model},pdfauthor={Zuhair Al-Johar}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.25em}
+\setlist[enumerate]{itemsep=.35em,topsep=.4em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Double Extension Set Theory}
+\fancyhead[R]{\small Exact strength and direct model}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\memone}{\mathrel{\in_1}}
+\newcommand{\memtwo}{\mathrel{\in_2}}
+\newcommand{\notmemone}{\mathrel{\notin_1}}
+\newcommand{\notmemtwo}{\mathrel{\notin_2}}
+\newcommand{\subone}{\mathrel{\subseteq_1}}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\Ztwo}{\mathsf{Z}_2}
+\newcommand{\Lone}{\mathcal{L}_1}
+\newcommand{\Lang}{\mathcal{L}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Def}{\operatorname{Def}}
+\newcommand{\dcl}{\operatorname{dcl}}
+\newcommand{\Tr}{\operatorname{Tr}_1}
+\newcommand{\Pow}{\mathcal{P}_1}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\dom}{\operatorname{dom}}
+\title{\bfseries Double Extension Set Theory:\\[3pt]
+Exact Arithmetic Strength and a Direct Consistency Model}
+\author{Zuhair Al-Johar}
+\date{Revised draft \textemdash{} 11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Double Extension Set Theory (DEST) is a first-order system with two separately extensional membership relations. Its unrestricted first-language comprehension scheme represents the defined classes at the second membership, while guarded uniformity determines when the two extensions agree. We present the language, primitive relations, definitions and axiom schemes in full, and derive a uniform least inductive set without assuming Infinity. The first-membership natural numbers support an interpretation of parameter-free impredicative second-order arithmetic. Combining Friedman's model restriction with an arithmetic-preserving interpretation of powerset-free constructible set theory due to Kanovei and Lyubetsky, and an internal finite-fragment extension-assignment construction, we obtain the sharp external comparison
+\[
+ \Con(\Ztwo)\ \longleftrightarrow\ \Con(\B)\ \longleftrightarrow\ \Con(\B+\mathrm{TI}_1),
+\]
+including equality of their first-order arithmetic consequences under the canonical interpretation. Independently, a simpler construction in $H_{\omega_1}$ assigns definable extensions by a controlled bijection with a countable definability-closed fixed-point region, providing a single model of $\B+\mathrm{TI}_1$ and the direct upper bound from ZF. The two arguments have different metatheoretic strengths and are both retained. For the uniform-subsethood extension, we also describe its internal hereditarily uniform Zermelo domain and a separate ZF relative-consistency construction. Finally we distinguish mathematical reductions, published external inputs, and the scope of the respective Lean verification records.
+\end{abstract}
+\noindent\textbf{Keywords.} Set theory; double membership; comprehension; uniformity; relative consistency; hereditarily countable sets; Zermelo set theory; Lean 4.
+
+\section{Introduction}
+Ordinary set comprehension normally specifies and represents a class using the same membership relation. Double Extension Set Theory (DEST) deliberately separates these two tasks: arbitrary formulas of the \emph{first} membership language define classes, while the \emph{second} membership represents those classes. Both membership relations are extensional, and a guarded uniformity scheme specifies when their representations of the same object must agree. Consequently, unrestricted first-\emph{language} comprehension is not unrestricted first-\emph{membership} comprehension.
+
+The theory studied here is the Infinity-free base $\B$ of Section~\ref{sec:language}. Its extension $\T=\B+\mathrm{TI}_1$ adds full first-membership set induction, with formulas from both membership languages. The arithmetic comparison is with full second-order arithmetic $\Ztwo$ in its \emph{two-sorted first-order Henkin formulation}, not categorical full second-order semantics. The sharper arithmetic-strength argument needs the Friedman restriction theorem \cite{Friedman1981,Gitman2024}, the Kanovei--Lyubetsky constructible-cut interpretation \cite{Kanovei2025,Kanovei2026}, and an internal weak-metatheory matching construction. Each ingredient is made explicit below.
+
+In addition, we give a genuinely shorter and independent construction on the transitive set of hereditarily countable sets $H_{\omega_1}$. This direct model makes both the full base theory and $\mathrm{TI}_1$ true at once by assigning first-language definable subsets to second extensions with a controlled bijection. Because it is carried out in ZFC, it proves a ZF \emph{upper bound} but cannot replace the powerset-free argument for the exact $\Ztwo$ strength. Keeping both proofs avoids a loss of the principal equiconsistency conclusion while making the basic consistency phenomenon transparent.
+
+The main conclusions are:
+\begin{enumerate}[label=\textbf{(\roman*)},leftmargin=1cm]
+\item In $\B$, the first-empty object and the least inductive $\omega$ exist; both $\omega$ and all its first members are uniform (Theorem~\ref{thm:infinity}).
+\item For every first-order arithmetic sentence $\sigma$, $\Ztwo\vdash\sigma$ if and only if $\B\vdash\sigma^*$ if and only if $\T\vdash\sigma^*$. In particular, these three theories are externally equiconsistent (Theorem~\ref{thm:exact}).
+\item Directly in ZFC there is a model of $\T$ on $H_{\omega_1}$, giving $\Con(\mathrm{ZF})\Rightarrow\Con(\T)$ independently of the sharper result (Theorem~\ref{thm:main}).
+\item With uniform subsethood, there is a single hereditarily uniform transitive first-extension domain interpreting Zermelo set theory; separately $\Con(\mathrm{ZF})\Rightarrow\Con(\B+\mathrm{US}_1+\mathrm{TI}_1)$ (Theorems~\ref{thm:zermelo} and \ref{thm:UScons}).
+\end{enumerate}
+
+The paper first states the full language and axiom inventory, as in the accompanying axioms-and-results summary, then proves the internal arithmetic lemmas. Sections~\ref{sec:weak} and \ref{sec:exact} give the sharp strength comparison, followed by the simpler concrete model. The strengthened Zermelo branch and the formal verification boundary are kept distinct.
+
+\section{Language, primitives, definitions, and axioms}\label{sec:language}
+\subsection{Language}
+The language $\Lang$ is one-sorted classical first-order logic with equality and two primitive binary relations $\in_1$ and $\in_2$. The \emph{first sublanguage} $\Lone$ has only equality and $\in_1$. Every variable ranges over the same nonempty universe. In every axiom scheme the free parameters are universally quantified; dummy variables are renamed to avoid capture.
+
+For any structure $M$ and $i\in\{1,2\}$, the \emph{$i$th extension} of an object $a$ is the external subset $E_i(a)=\{x\in M:x\in_i a\}$. This metatheoretic notation does not assert that $E_i(a)$ is itself represented by an object of $M$.
+
+\subsection{Primitives and definitions}
+The memberships are the only nonlogical primitives. The following expressions are \emph{abbreviations} for first-order formulas:
+\begin{align*}
+ U(a)&:\Longleftrightarrow \forall x\,(x\memone a\leftrightarrow x\memtwo a),\\
+ R_\varphi(a,\vec p)&:\Longleftrightarrow \forall x\,(x\memtwo a\leftrightarrow\varphi(x,\vec p)),\\
+ a\subone b&:\Longleftrightarrow \forall x\,(x\memone a\longrightarrow x\memone b),\\
+ Z(z)&:\Longleftrightarrow \forall x\,\neg(x\memone z),\\
+ S(a,b)&:\Longleftrightarrow \forall x\,[x\memone b\leftrightarrow (x\memone a\lor x=a)],\\
+ I(z,t)&:\Longleftrightarrow z\memone t\ \land\
+  \forall a\,[a\memone t\to\exists b\,(b\memone t\land S(a,b))],\\
+ N_z(a)&:\Longleftrightarrow \forall t\,[I(z,t)\to a\memone t].
+\end{align*}
+Thus $U(a)$ means that the two extensions of the \emph{same} object coincide; it is not a general equation between the two relations. $Z(z)$ says that $z$ has no first members, and $S(a,b)$ is the first-membership von Neumann successor relation. $I(z,t)$ says that $t$ is inductive over $z$. The formula $N_z(a)$ says that $a$ belongs to every such inductive object; it remains meaningful even before the existence of an inductive object has been derived. We also write
+\[
+ \Tr(t)\ :\Longleftrightarrow\ \forall x\,\forall y\,[(x\memone y\land y\memone t)\to x\memone t].
+\]
+
+\subsection{Short symbolic presentation}
+Write $\B$ for the original base theory. Its complete axiom inventory is
+\[
+ \boxed{\B=\mathrm{Ext}_1+\mathrm{Ext}_2+
+ \mathrm{Comp}_2(\Lone)+\mathrm{GU}_2(\Lone)+\mathrm{RelInd}(\Lang).}
+\]
+There is \emph{no primitive Infinity axiom}. Two extensions of interest are
+\[
+ \T=\B+\mathrm{TI}_1,\qquad \B^+=\B+\mathrm{US}_1.
+\]
+The symbol $+$ denotes addition of a sentence or scheme, rather than a disjoint union of languages.
+
+\subsection{Axioms explained in detail}
+\begin{enumerate}[label=\textbf{(B\arabic*)},leftmargin=1cm]
+\item \textbf{First Extensionality.}
+\[
+ \forall a\,\forall b\;[\forall x\,(x\memone a\leftrightarrow x\memone b)\to a=b].
+\]
+Two objects with the same first members are identical. The axiom does not presuppose a first-level powerset or arbitrary first-level comprehension.
+
+\item \textbf{Second Extensionality.}
+\[
+ \forall a\,\forall b\;[\forall x\,(x\memtwo a\leftrightarrow x\memtwo b)\to a=b].
+\]
+Two objects with the same second members are identical. In particular, every represented second extension has \emph{at most one} representative.
+
+\item \textbf{Second comprehension for first-language formulas.} For every $\Lone$-formula $\varphi(x,\vec p)$ with no free variables other than $x,\vec p$,
+\[
+ \forall\vec p\;\exists a\;R_\varphi(a,\vec p),\quad\text{i.e.}\quad
+ \forall\vec p\;\exists a\;\forall x\,[x\memtwo a\leftrightarrow\varphi(x,\vec p)].
+\]
+The formula may quantify over \emph{all objects}, and the parameters $\vec p$ are arbitrary objects. But the defining formula may use only $\in_1$, not $\in_2$. The representing variable $a$ is fresh: it does not appear free in $\varphi$. The extension is represented at level two, not necessarily at level one.
+
+\item \textbf{Guarded uniformity.} For each such $\Lone$-formula,
+\[
+ \forall\vec p\,\forall a\;\left[
+ R_\varphi(a,\vec p)\land\bigwedge_j U(p_j)\land a\notmemtwo a
+ \ \longrightarrow\ U(a)\right].
+\]
+The parameter conjunction is vacuous for a parameter-free formula. Under $R_\varphi$, the final guard $a\notmemtwo a$ is the same as $\neg\varphi(a,\vec p)$. Thus uniform parameters force agreement of both extensions \emph{provided the second extension does not contain its own representative}. No axiom says that every object is uniform.
+
+\item \textbf{Relational natural-number induction.} For every full-language formula $\psi(a,\vec q)$, with arbitrary parameters $\vec q$,
+\begin{multline*}
+ \forall z\,\forall\vec q\;\Bigl[
+ Z(z)\land\psi(z,\vec q)\\[-2pt]
+ {}\land\forall a\,\forall b\,[(N_z(a)\land S(a,b)\land\psi(a,\vec q))\to\psi(b,\vec q)]\\[-2pt]
+ \longrightarrow\forall a\,[N_z(a)\to\psi(a,\vec q)]\Bigr].
+\end{multline*}
+This induction scheme is formulated even before an inductive set is known to exist. Its induction formula may contain $\in_1$ and $\in_2$, and may have arbitrary parameters.
+\end{enumerate}
+
+\subsection{Two extensions of the theory}
+\textbf{First-membership set induction} ($\mathrm{TI}_1$) is the scheme, for every $\Lang$-formula $\psi(a,\vec q)$,
+\[
+ \forall\vec q\;\left[\forall a\bigl[(\forall x\,(x\memone a\to\psi(x,\vec q)))\to\psi(a,\vec q)\bigr]
+ \ \longrightarrow\ \forall a\,\psi(a,\vec q)\right].
+\]
+Only $\in_1$ is used in the induction \emph{relation}; the predicate $\psi$ may mention both memberships.
+
+\textbf{Uniform first-subsethood} ($\mathrm{US}_1$) is the sentence
+\[
+ \forall a\,\forall b\;[(U(a)\land b\subone a)\to U(b)].
+\]
+This applies to an \emph{already represented} object $b$ whose first extension is included in a uniform object's first extension. It does not by itself assert the existence of every possible subset object.
+
+\section{Consequences within the base theory}
+\begin{lemma}[Uniform first-extension collection]\label{lem:uniform-collection}
+Let $\varphi(x,\vec p)$ be an $\Lone$-formula. If every $p_j$ is uniform and
+$\forall x\,[\varphi(x,\vec p)\to U(x)]$, then there is exactly one \emph{uniform} object $a$ such that
+\[
+ \forall x\,[x\memone a\leftrightarrow\varphi(x,\vec p)].
+\]
+The same formula describes its second extension.
+\end{lemma}
+\begin{proof}
+Comprehension supplies $a$ with $R_\varphi(a,\vec p)$. If $a$ were not uniform, guarded uniformity and uniformity of the parameters would force $a\memtwo a$, hence $\varphi(a,\vec p)$. But all realizations of $\varphi$ are uniform, a contradiction. Thus $U(a)$; the first extension agrees with $\varphi$. First Extensionality makes $a$ unique.
+\end{proof}
+The lemma is a derived \emph{collection of uniform values}, not the unrestricted Collection or Replacement axiom of ordinary set theory. Applied to an always-false formula it gives a unique uniform first-empty object $0$. The formulas $x=a$, $x=a\lor x=b$, and $x=a\lor x\memone a$ give uniform singletons, pairs, and successors whenever the inputs and indicated first members are uniform. By iteration one gets uniform Kuratowski pair codes $\langle a,b\rangle_1=\{\{a\}_1,\{a,b\}_1\}_1$ for uniform arguments.
+
+\begin{theorem}[Infinity is derived]\label{thm:infinity}
+The base theory $\B$ proves that there is a unique first-empty object $0$ and a unique object $\omega$ satisfying
+\[
+ I(0,\omega),\qquad
+ \forall t\,[I(0,t)\to\omega\subone t],\qquad
+ \forall a\,[a\memone\omega\leftrightarrow N_0(a)].
+\]
+Furthermore $U(\omega)$, and every first member of $\omega$ is uniform.
+\end{theorem}
+\begin{proof}
+Take the uniform first-empty $0$. Let $P(a)$ assert that $a$ is uniform and all its first members are uniform. Clearly $P(0)$. If $P(a)$, Lemma~\ref{lem:uniform-collection} applied to $x=a\lor x\memone a$ supplies its unique successor $b$ with $P(b)$. Relational induction, applied to the full-language formula $P$, gives $N_0(a)\to P(a)$.
+
+Now the first-language formula $N_0(x)$ has uniform parameter $0$ and only uniform realizations. Lemma~\ref{lem:uniform-collection} gives a uniform object $\omega$ whose first members are exactly the $N_0$-objects. Every inductive object contains $0$, so $0\memone\omega$. If $a\memone\omega$, its uniform successor $b$ exists; the successor of $a$ inside any inductive object is necessarily this same $b$ by First Extensionality. Hence $b$ belongs to every inductive object and therefore to $\omega$. So $\omega$ is inductive. Its defining extension makes it a subset of every inductive object. First Extensionality gives uniqueness; its uniformity and that of its members have already been established.
+\end{proof}
+Thus the internal natural-number predicate may henceforth be written $N(a)\iff a\memone\omega$. Relational induction yields ordinary induction on this domain for every full-language formula, including formulas with parameters. This does \emph{not} claim full set induction $\mathrm{TI}_1$, which is an optional stronger scheme.
+
+\section{Arithmetic internal to DEST and the lower bound}\label{sec:arith}
+The first-membership naturals of Theorem~\ref{thm:infinity} are not assumed to be externally standard in an arbitrary model. All recursions in this section are therefore established \emph{by internal induction} and their graphs are first-language definable.
+
+\begin{lemma}[Numerical order and successor]\label{lem:arith-basic}
+In every model of $\B$, each first natural number is first-transitive, is irreflexive under $\in_1$, has only natural numbers as first members, and is either zero or the successor of a number. The successor operation is total and injective on the naturals, never takes the value zero, and $\in_1$ strictly and linearly orders the naturals.
+\end{lemma}
+\begin{proof}
+The existence and uniqueness of successors follow from Theorem~\ref{thm:infinity} and First Extensionality. Using full-language induction on $N$, prove transitivity by observing that, if $x\memone y\memone S(a)$, then either $y=a$ or $y\memone a$; in either case transitivity of $a$ puts $x$ in $a$ and hence in $S(a)$. For irreflexivity, if $S(a)\memone S(a)$, then $S(a)=a$ or $S(a)\memone a$; the first alternative contradicts $a\memone S(a)$ and irreflexivity of $a$, and the second contradicts transitivity and irreflexivity of $a$. Induction also gives that the first members of each number are numbers and that each nonzero number arises by succession. Since $a\memone S(a)$, zero is not a successor. If $S(a)=S(b)$ with $a\ne b$, the successor equations give $a\memone b$ and $b\memone a$, contrary to irreflexivity and transitivity.
+
+For comparability, first prove by induction on $b$ that $a\memone b$ entails $S(a)=b$ or $S(a)\memone b$. Then induct on $a$ in the statement that every number $b$ is equal to $a$, is a first member of $a$, or has $a$ as a first member. The zero and successor steps use the preceding implication. The alternatives are mutually exclusive by irreflexivity and transitivity; these also give strict transitivity of the order.
+\end{proof}
+
+For uniform $a,b$ the derived first-empty object, uniform singleton and unordered-pair operations support Kuratowski pairs
+\[
+ \langle a,b\rangle_1=\bigl\{\{a\}_1,\{a,b\}_1\bigr\}_1.
+\]
+Their characteristic first-language formula defines the ordered-pair relation, and First Extensionality proves uniqueness of coordinates. The subscript here specifies that all braces describe first extensions; it is not a new primitive.
+
+\begin{lemma}[Internal finite recursion]\label{lem:recursion}
+Let $G(a,b,c)$ be an $\Lone$-formula which, for every pair of natural numbers $a,b$, has exactly one natural number $c$ satisfying $G(a,b,c)$. Then, for natural $a,i,n$, there is exactly one value at index $n$ of the recursion with initial value $i$ and step $G(a,\cdot,\cdot)$. The value relation is definable by a formula of $\Lone$ and satisfies the zero and successor equations.
+\end{lemma}
+\begin{proof}
+A \emph{history through $n$} is a first-membership graph coded by an object $g$ with exactly one ordered-pair entry for each index in $S(n)$, numerical values, the initial entry $\langle0,i\rangle_1$, and the stipulated transition between successive indices. Every condition just listed is expressible by an $\Lone$-formula; the definition of a candidate history does not assume that $g$ is uniform.
+
+Induct on $n$ to construct a history that is uniform, has uniform members, and has numerical values. At zero the graph is the singleton of $\langle0,i\rangle_1$. At a successor, let $v$ be the last value and $w$ its unique $G$-successor; adjoin $\langle S(n),w\rangle_1$ to the history using Lemma~\ref{lem:uniform-collection}. Since $S(n)$ is not an earlier index, the extension is functional. The only new transition is the intended one; the order properties from Lemma~\ref{lem:arith-basic} rule out any backward transition or self-transition at the new index.
+
+If two candidate histories have the same initial and transition clauses, internal induction on their common indices proves equality of the corresponding values. In particular the last value is unique, even if a candidate history is not uniform. The resulting first-language existential definition of the value graph establishes the recursion equations. Because the entire existence statement is proved using (B5), it applies to nonstandard indices in nonstandard DEST models.
+\end{proof}
+
+Taking $G(a,b,c)$ to express $c=S(b)$, with initial value $a$, defines addition. Iterating addition from zero defines multiplication. Consequently the first-language graphs satisfy
+\begin{equation}\label{eq:arithmetic}
+ \begin{gathered}
+ a+0=a,\qquad a+S(n)=S(a+n),\\
+ a\cdot0=0,\qquad a\cdot S(n)=a\cdot n+a.
+ \end{gathered}
+\end{equation}
+The objects $0$ and $\omega$ are uniquely first-language definable and can be eliminated from translated formulas by their defining conditions. The functional arithmetic signature is therefore interpreted by the graphs supplied above.
+
+\begin{definition}[The arithmetic theories]\label{def:z2}
+$\Ztwo$ denotes the first-order, two-sorted theory with number sort, set sort, zero, successor, addition, multiplication, the Peano equations, induction for \emph{all} two-sorted formulas with parameters, and comprehension for \emph{all} two-sorted formulas with number and set parameters. Equality on the set sort is extensional. Models use \emph{Henkin} semantics for the set sort. No countable-choice scheme is added.
+
+Write $\Ztwo^{\mathrm{pf}}$ for the same theory except that the comprehension scheme is restricted to formulas with \emph{no free set parameters}; numerical parameters and bound set quantifiers are permitted. The completely parameter-free comprehension instances used by Friedman's theorem are included in this scheme. Thus ``parameter-free'' here does not mean predicative or arithmetical comprehension.
+\end{definition}
+
+\begin{theorem}[Interpretation of parameter-free second-order arithmetic]\label{thm:pf}
+Every model of $\B$ has a definable, two-sorted interpretation of $\Ztwo^{\mathrm{pf}}$. Its number sort is the first-member domain of $\omega$, with the operations of \eqref{eq:arithmetic}, and its set sort is the collection of all objects $X$ satisfying
+\[
+ \mathscr R(X)\quad:\Longleftrightarrow\quad
+ \forall x\,[x\memone X\longrightarrow x\memone\omega].
+\]
+Number--set incidence is $n\memone X$. Neither $U(X)$ nor a single set representing the entire collection $\mathscr R$ is required.
+\end{theorem}
+\begin{proof}
+Guard number quantifiers by $N(n)$ and set quantifiers by $\mathscr R(X)$. Translate all atomic arithmetic terms to their uniquely valued first-language graph formulas and number--set incidence to $\in_1$. Every translated two-sorted formula belongs to $\Lone$, even with alternating bound number and set quantifiers. First Extensionality gives extensionality on $\mathscr R$; Lemmas~\ref{lem:arith-basic} and \ref{lem:recursion} give the arithmetic equations. Relational induction (B5), with arbitrary object parameters, gives induction for every translated two-sorted formula.
+
+For comprehension take a two-sorted formula $\theta(n,\vec k)$ with no free set variables. Its numerical parameters $\vec k$ are uniform by Theorem~\ref{thm:infinity}. The defining first-language formula
+\[
+ N(x)\land\theta^*(x,\vec k)
+\]
+has only uniform parameters (including $\omega$ if it is written explicitly), and every realization is a number, hence uniform. Lemma~\ref{lem:uniform-collection} supplies a uniform first-extension representative $X$ for exactly these numbers. That representative satisfies $\mathscr R(X)$ and the required comprehension instance. No restriction is put on the bound set quantifiers in $\theta$.
+\end{proof}
+
+\begin{corollary}[Arithmetic lower bound]\label{cor:lower}
+For each first-order arithmetic sentence $\sigma$, let $\sigma^*$ be its canonical translation into first-membership von Neumann arithmetic. Then
+\[
+ \Ztwo\vdash\sigma\quad\Longrightarrow\quad\B\vdash\sigma^*.
+\]
+Externally, $\Con(\B)\Longrightarrow\Con(\Ztwo)$.
+\end{corollary}
+\begin{proof}
+We use Friedman's restriction theorem for parameter-free full second-order arithmetic \cite{Friedman1981,Gitman2024}: a countable model satisfying the completely parameter-free impredicative comprehension axioms can have its set sort restricted to obtain a full $\Ztwo$ Henkin model \emph{without changing the number structure}. If $\B\not\vdash\sigma^*$, first-order completeness and downward L\"owenheim--Skolem give a countable model of $\B+\neg\sigma^*$. Theorem~\ref{thm:pf} gives a countable parameter-free arithmetic model with the same number structure, falsifying $\sigma$. The restriction theorem then gives a full $\Ztwo$ model that still falsifies $\sigma$, contradicting $\Ztwo\vdash\sigma$. The same argument, without $\sigma$, gives the external consistency implication. This step relies on the cited restriction theorem.
+\end{proof}
+
+\section{Powerset-free finite-fragment models}\label{sec:weak}
+The converse upper bound must operate over a metatheory with the strength of $\Ztwo$, not merely over ZF. The original construction can be stated in terms of \emph{finite requested families} of first-language formulas; compactness then assembles the full DEST model. We give the model construction here because it is the additional ingredient needed for the exact equiconsistency result and the equality of arithmetic consequences. It is independent of the later direct hereditarily countable construction.
+
+\subsection{The interpreted weak set theory}
+We use the Kanovei--Lyubetsky interpretation of a tree-based set theory (denoted $\mathsf{TMC}$) in full two-sorted arithmetic without countable choice \cite{Kanovei2025,Kanovei2026}. The appropriate constructible cut $L^*$ of the intermediate theory satisfies powerset-free ZFC with Collection. The cut is $L$ if the intermediate theory has no first uncountable ordinal, and otherwise it is the initial segment $L_{\omega_1^L}$. One cannot simply use the entire $L$ in both cases: the published construction distinguishes them precisely to retain Collection.
+
+Write $\mathsf S$ for the interpreted set universe. The proof uses the following four resource conditions, one finite formula family at a time:
+\begin{enumerate}[label=\textbf{(R\arabic*)},leftmargin=1.2cm]
+\item \textbf{Powerset-free set operations.} Extensionality, Empty Set, Adjunction, Union, Infinity and a least inductive $\omega$, Foundation, full Separation and Collection for definable formulas, and finite Cartesian products. \emph{Power Set is not assumed}.
+\item \textbf{Definable witness selection.} A definable strict well-order selects the least witness in any nonempty definable class. The constructible well-order of the cut has this property: a nonempty such class has a witness in some bounded constructible level, and the initial segment up to that witness is a set.
+\item \textbf{Cofinal finite reflection.} For every set $a$ and every externally fixed finite family $\chi_i(x,\vec p)$ of definable witness requests, there is a transitive, adjunction-closed set $d$ with $a\in d$ such that, whenever $\vec p\in d$ and a witness exists in $\mathsf S$, some witness belongs to $d$.
+\item \textbf{Internal countability.} Every nonempty set of $\mathsf S$ is the image of a surjection from its internal $\omega$, or equivalently injects into that $\omega$ with an appropriate default value for unused indices.
+\end{enumerate}
+In the original proof, these resources are obtained from the specified constructible cut using the cofinal-reflection and constructibility results in the expanded Kanovei--Lyubetsky preprint, together with their later countability analysis. More specifically, the source proof invokes Corollary~8.4, Lemma~8.5, Lemma~7.3 and Theorem~8.6 of the expanded preprint, and Lemmas~15 and 17(1) of the later paper \cite{Kanovei2025,Kanovei2026}. These are \emph{external, published inputs} to the mathematical reduction; they are not being re-proved as lemmas of DEST.
+
+The tree interpretation identifies the original arithmetic numbers with the finite ordinals in the interpreted cut, and the cut retains their zero, successor, addition and multiplication. This \emph{number preservation} is essential for the arithmetic-consequence comparison below. Every request in what follows is an actual externally fixed formula; we never assume an internal satisfaction predicate for the whole weak set universe.
+
+\subsection{Coding histories without Power Set}\label{subsec:histories}
+Collection and Separation suffice to turn a definable functional relation on a set into a set-coded graph and range: Collection gathers outputs and corresponding ordered-pair codes; Separation extracts exactly the required values. Adjunction and Union form finite products. If $h$ is a definable total update on states, define a history through an internal natural number $n$ as a first-order coded function with domain $n+1$, specified initial state, and the $h$-transition at every successor index.
+
+The one-entry history exists, and Adjunction extends a history to the next index. Internal induction proves existence through each internal $n$ and uniqueness on common domains. Collection gathers histories indexed by all numbers; Separation and Union give the resulting compatible infinite graph. This is an \emph{internal} recursion, valid even if the ambient model has nonstandard naturals. It does not use a set of all subsets, all functions, or all partial matching states.
+
+\subsection{Reflecting carriers and requested extensions}\label{subsec:carriers}
+Fix a finite family $Q$ of $\Lone$-formulas $\varphi(x,\vec p)$ (with their fixed finite arities) and a first-language sentence $s$ whose truth is to be preserved. Include the relevant subformulas of $Q$ and $s$ among the finite reflection requests, to guarantee correctness of their quantifiers. For each $\varphi\in Q$ also request witnesses for the formulas
+\begin{align*}
+ &\varphi(x,\vec p) &&\text{(positive witness)},\\
+ &\forall y\,[y\in x\leftrightarrow\varphi(y,\vec p)] &&\text{(ordinary representative)},\\
+ &\neg\bigl(x\in a\leftrightarrow\varphi(x,\vec p)\bigr)
+      &&\text{(disagreement witness)},\\
+ &\varphi(x,\vec p)\land x\notin u\land x\notin b
+      &&\text{(outside witness)}.
+\end{align*}
+Here $a,u,b$ are additional parameters of the requests. Include the outside-witness request for the identically true formula. Each request refers to ordinary membership of $\mathsf S$.
+
+Use (R3) first with $a=\omega$ to obtain a transitive region $u$ containing $\omega$ and closed under the requests, and again with $a=u$ to obtain a transitive, adjunction-closed region $d$ containing $u$. The carrier will be $d$ and its first membership inherited ordinary membership. In particular $d$ contains $\omega$ and all the internal finite ordinals, and for every $a\in d$ its first extension is the actual set $a\subseteq d$.
+
+The witness requests for all existential subformulas and their negated universal counterparts give, by induction on the syntax, the finite-family truth equivalence
+\begin{equation}\label{eq:weakreflection}
+ (d,\in)\models\varphi(x,\vec p)
+ \quad\Longleftrightarrow\quad
+ \mathsf S\models\varphi(x,\vec p)
+ \qquad(x,\vec p\in d)
+\end{equation}
+for $\varphi\in Q$ and all subformulas requested, and likewise for $s$. There is also the analogous equivalence with $u$ for parameters in $u$. This is \emph{finite-formula reflection}, not the assertion that $u$ or $d$ is a fully elementary substructure of $\mathsf S$.
+
+For $\varphi\in Q$ and $\vec p\in d^{k_\varphi}$ let
+\[
+ E_{\varphi,\vec p}
+ :=\{x\in d:(d,\in)\models\varphi(x,\vec p)\}.
+\]
+Each requested extension is a set by Separation. Call it \emph{protected} if it has such a definition with $\varphi\in Q$ and $\vec p\in u^{k_\varphi}$. We prescribe $F(a)=a$ for $a\in u$. The unmatched sets are
+\begin{equation}\label{eq:OJ}
+ O:=d\setminus u,\qquad
+ J:=\Bigl(\{\{a\}:a\in O\}\ \cup\
+      \{E_{\varphi,\vec p}:\varphi\in Q,\ \vec p\in d^{k_\varphi}\}\Bigr)\setminus u.
+\end{equation}
+Every $E\in J$ is a subset of $d$. The family $J$ exists using products, Collection and Separation (or by cutting down a suitably larger reflecting region). It is a \emph{finite-formula reservoir}, not the full powerset $\mathcal P(d)$.
+
+\begin{lemma}[Fresh-match availability]\label{lem:fresh}
+For the reflected regions $u\subseteq d$ and the reservoir $J$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=1cm]
+\item If $E\in J$ is protected, it has no ordinary set representative for its defining class in $\mathsf S$, and $E\notin d$.
+\item Given any $b\in d$ and protected $E\in J$, there exists $x\in E\cap O$ with $x\notin b$.
+\item For every $b\in d$ there exists $x\in O$ with $x\notin b$.
+\item For every $x\in O$, the singleton $\{x\}$ belongs to $J$ and is not protected.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (a), suppose $E$ is defined by $\varphi(x,\vec p)$ with $\vec p\in u$. If the defining class has an ambient representative, the representative request and reflection place one in $u$. Its trace on $d$ is $E$ by \eqref{eq:weakreflection}, contrary to $E\in J$ (which excludes $u$). If instead $E\in d$, the disagreement request forces $E$ itself to represent the ambient class, yielding the same contradiction. Here it is important that disagreement is checked with the extra parameter $a=E$.
+
+For (b), if there were no witness of $\varphi$ outside $u\cup b$ in $\mathsf S$, Separation on the set $u\cup b$ would give an ambient representative for the whole defining class, contrary to (a). By the outside request a witness is present in $d$, and by \eqref{eq:weakreflection} it lies in $E\cap O$ and outside $b$.
+
+For (c), apply the same reasoning to the identically true formula: no set contains the entire ambient universe, since then it would be its own member, contradicting Foundation. Reflection therefore produces an outside point in $d$. Finally, for (d), transitivity of $u$ gives $\{x\}\notin u$ if $x\notin u$, and the reservoir explicitly contains $\{x\}$. If the singleton were protected, the positive-witness request would find an element of it inside $u$, contradicting $x\notin u$.
+\end{proof}
+
+\subsection{The internal matching and its model}\label{subsec:matching}
+Call a pair $(a,E)\in O\times J$ \emph{admissible} when
+\begin{equation}\label{eq:allowedweak}
+ a\ne E\quad\land\quad(E\text{ protected}\ \Longrightarrow\ a\in E).
+\end{equation}
+By (R4), both $O$ and $J$ have internal $\omega$-enumerations. Build a finite partial injection at each internal stage by alternating a left step and a right step, retaining a set $b\in d$ of banned or already used left points and the indices of used singleton outputs. Every extension of $b$ needed at a stage is an adjunction inside $d$.
+
+In a \emph{left step}, take the next unmatched $a\in O$. Assign it an unused singleton $\{x\}\in J$, choosing $x\in O$ outside $b$ and, if it exists, avoiding the unique $x$ with $a=\{x\}$. Lemma~\ref{lem:fresh}(c,d) supplies an eligible singleton, which is unprotected; hence the edge is admissible. In a \emph{right step}, take the next unmatched $E\in J$. If $E$ is protected, choose an unused $a\in E\cap O$ outside $b$ by Lemma~\ref{lem:fresh}(b); Lemma~\ref{lem:fresh}(a) ensures $a\ne E$. If $E$ is unprotected, choose an unused $a\in O$ outside $b$, additionally avoiding $a=E$ if $E\in d$. This exists by Lemma~\ref{lem:fresh}(c). Update the banned set to keep the next matching injective and to avoid reusing singleton outputs.
+
+The finite cases are first-order definable since $Q$ is fixed and the well-order from (R2) selects the least eligible witness. Section~\ref{subsec:histories} builds the sequence of internal matching histories by induction, with the usual compatibility, domain and injectivity invariants. Union of the compatible histories gives a set-coded bijection $f:O\to J$ consisting entirely of admissible pairs. Every point on each side is addressed by its enumerated stage. This is a proof \emph{inside} $\mathsf S$, not merely an external matching between two countable objects.
+
+Extend $f$ by $F(a)=a$ for $a\in u$. The two pieces have disjoint domains and ranges, so
+\[
+ F:d\overset{\sim}{\longrightarrow}u\cup J.
+\]
+Define the model $\mathcal D_Q$ on carrier $d$ by
+\begin{equation}\label{eq:weakmem}
+ x\memone a\quad:\Longleftrightarrow\quad x\in a,
+ \qquad
+ x\memtwo a\quad:\Longleftrightarrow\quad x\in F(a)
+ \qquad(x,a\in d).
+\end{equation}
+Since $F(a)$ and $a$ are both subsets of $d$, ambient Extensionality and \eqref{eq:allowedweak} imply
+\begin{equation}\label{eq:weakuniform}
+ U^{\mathcal D_Q}(a)\quad\Longleftrightarrow\quad
+ a=F(a)\quad\Longleftrightarrow\quad a\in u.
+\end{equation}
+
+\begin{theorem}[Model of any finite scheme fragment]\label{thm:fragment}
+Under resources (R1)--(R4), for each externally fixed finite $Q$ and first-language sentence $s$ there is a set-coded structure $\mathcal D_Q=(d,\in_1,\in_2)$ satisfying both Extensionalities and all comprehension and guarded-uniformity instances from $Q$, together with \emph{every} instance of relational natural-number induction and of full first-membership set induction. In addition,
+\[
+ \mathcal D_Q\models s\quad\Longleftrightarrow\quad \mathsf S\models s.
+\]
+\end{theorem}
+\begin{proof}
+The first extensions are actual sets $a\in d$ and hence are extensional; second extensions are extensional by injectivity of $F$. Each requested definable extension belongs to $u\cup J$, so surjectivity of $F$ provides its second representative. If an instance of guarded uniformity has uniform parameters, \eqref{eq:weakuniform} places them in $u$, so the extension is protected. If its representative $a$ is outside $u$, admissibility forces $a\in F(a)$, contradicting the non-self-membership guard. Thus $a\in u$ and is uniform.
+
+Because $d$ is transitive, includes the internal $\omega$, and contains all its internal numbers and their actual successors, the first-membership $0$, successors, and $\omega$ of $\mathcal D_Q$ agree with their counterparts in $\mathsf S$. Every first-inductive object of $d$ contains the internal numbers by induction in $\mathsf S$, so $N_0$ describes exactly that domain. For each externally specified full-language induction formula $\psi$, relativize its quantifiers to $d$ and replace $\in_2$ with the set-coded relation \eqref{eq:weakmem}; the result is a formula of $\mathsf S$, and internal number induction proves (B5). For $\mathrm{TI}_1$, separate the set of counterexamples to any prescribed full-language progressive formula inside $d$; if nonempty, ambient Foundation gives a first-membership-minimal counterexample and a contradiction. Finally, $s$ is first-language, so the reflection equivalence \eqref{eq:weakreflection} gives the stated truth preservation independently of the chosen second relation.
+\end{proof}
+
+\begin{remark}[Why the weak-metatheory details matter]\label{rem:scopeweak}
+Only requested extensions are collected; no full powerset of $d$ is formed. The matching has an actual graph and an actual first-order update inside $\mathsf S$; it is not justified merely by an external enumeration. Internal induction handles nonstandard stages, and Foundation is applied only to a \emph{set} of counterexamples. These distinctions are necessary for the transfer to $\Ztwo$ and cannot be replaced by the later $H_{\omega_1}$ cardinality argument.
+\end{remark}
+
+\section{Exact $\Ztwo$ equiconsistency and arithmetic consequences}\label{sec:exact}
+The two previous sections yield the sharp consistency result of the original manuscript, separately from the direct ZF upper bound.
+
+\begin{theorem}[Powerset-free upper bound and arithmetic preservation]\label{thm:upper}
+For every first-order arithmetic sentence $\sigma$,
+\[
+ \T\vdash\sigma^*\quad\Longrightarrow\quad\Ztwo\vdash\sigma.
+\]
+Moreover, given any Henkin model of $\Ztwo$, the published arithmetic-preserving constructible-cut interpretation and Theorem~\ref{thm:fragment} yield, \emph{externally}, a model of $\T$.
+\end{theorem}
+\begin{proof}
+Suppose $\T\vdash\sigma^*$. Fix an actual finite first-order derivation. Only finitely many comprehension and guarded-uniformity instances occur; collect their defining formulas into $Q$ and let $s=\sigma^*$. From any Henkin model $A$ of $\Ztwo$, the cited Kanovei--Lyubetsky interpretation constructs a model $\mathsf S$ with resources (R1)--(R4). Theorem~\ref{thm:fragment} constructs within $\mathsf S$ a set-coded model of the finite axiom support of the derivation, preserving the truth of $s$. First-order soundness therefore gives $\mathcal D_Q\models\sigma^*$ and hence $\mathsf S\models\sigma^*$.
+
+In $\mathsf S$, the interpretation of $\sigma^*$ is ordinary internal von Neumann arithmetic: the number structure is its least inductive $\omega$ and the first-language recursion graphs interpret $+$ and $\cdot$. The published tree interpretation and constructible cut preserve this number structure from $A$. Therefore $A\models\sigma$. As $A$ was arbitrary, first-order completeness gives $\Ztwo\vdash\sigma$. This reasoning uses the \emph{number-preserving form} of the external interpretation, not merely its consistency equivalence.
+
+For model existence, start with any Henkin model of $\Ztwo$ and interpret $\mathsf S$ as above. Every actual finite subset of $\T$ has a model by Theorem~\ref{thm:fragment}; take $s$ to be any logical truth. By \emph{external} first-order compactness there is one model of all of $\T$. This does not claim that $\Ztwo$ internally proves $\Con(\T)$ or that the weak set universe has a truth predicate for all external formula codes.
+\end{proof}
+
+\begin{theorem}[Exact arithmetic strength]\label{thm:exact}
+For every first-order arithmetic sentence $\sigma$, under the canonical interpretation $\sigma\mapsto\sigma^*$,
+\begin{equation}\label{eq:exactarith}
+ \boxed{\ \Ztwo\vdash\sigma
+ \quad\Longleftrightarrow\quad
+ \B\vdash\sigma^*
+ \quad\Longleftrightarrow\quad
+ \T\vdash\sigma^*\ }.
+\end{equation}
+In particular, the three recursively specified first-order theories are equiconsistent, in the \emph{external syntactic} sense:
+\begin{equation}\label{eq:exactcon}
+ \boxed{\Con(\Ztwo)\ \Longleftrightarrow\ \Con(\B)\ \Longleftrightarrow\ \Con(\T).}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Corollary~\ref{cor:lower} gives the forward arithmetic implication $\Ztwo\vdash\sigma\Rightarrow\B\vdash\sigma^*$, and $\B\subseteq\T$ gives the middle implication. Theorem~\ref{thm:upper} gives the reverse implication. The consistency equivalence follows by taking an arithmetic contradiction, or directly by combining the lower-bound model restriction, the upper-bound model construction, and first-order completeness. No form of uniform subsethood is assumed.
+\end{proof}
+
+\begin{remark}[Logical scope]\label{rem:exactscope}
+Equation \eqref{eq:exactcon} compares \emph{Henkin} $\Ztwo$ and the ordinary first-order DEST schemes. It does not concern categorical full second-order semantics, does not assert countable choice, and does not claim $\B\vdash\Con(\B)$ or $\Ztwo\vdash\Con(\T)$. The exact arithmetic transfer in \eqref{eq:exactarith} requires the cited model reductions to preserve their number structures; mere equiconsistency would not suffice. The separate direct proof that follows uses stronger ambient resources but gives a shorter, independent presentation of an actual full model.
+\end{remark}
+
+\section{An independent direct hereditarily countable model}\label{sec:HC}
+The preceding sections establish the exact $\Ztwo$ upper bound by a weak-metatheory argument. There is a second, \emph{direct} construction of the same DEST axioms using the familiar transitive set $H_{\omega_1}$. It is shorter and gives a single model of all schemes, though it takes place in the stronger ambient theory ZFC and does not itself prove the exact $\Ztwo$ upper bound. All reasoning in this section is initially carried out in ZFC.
+
+\subsection{The carrier, uniform candidates, and definable extensions}
+Let
+\[
+ H=H_{\omega_1}=\{x:\operatorname{TC}(\{x\})\text{ is countable}\},
+\]
+the set of hereditarily countable sets, and read the first membership as ordinary membership restricted to $H$:
+\[
+ x\memone a\quad:\Longleftrightarrow\quad x\in a\qquad(x,a\in H).
+\]
+The class $H$ is a transitive \emph{set}; every countable subset of $H$ is itself an element of $H$, while $H$ is uncountable (for example, every subset of $\omega$ belongs to $H$). Consequently, for any $a\in H$, its first extension in this structure is the actual set $a$.
+
+For $A\subseteq H$ let $\dcl^H(A)$ be the set of all $x\in H$ uniquely definable in $(H,\in)$ by an $\Lone$-formula using finitely many parameters from $A$. Form the sequence
+\[
+ U_0=\omega\cup\{\omega\},\qquad U_{n+1}=\dcl^H(U_n),\qquad
+ U=\bigcup_{n<\omega}U_n.\tag{7.1}\label{eq:U}
+\]
+Every $U_n$ is countable, since there are countably many formulas and finite parameter tuples. Thus $U$ is countable, $U\subseteq H$, and $U\in H$. Each $U_n$ is included in $U_{n+1}$ by definitions of the form $x=p$. Therefore $U$ is closed under unique first-language definability with arbitrary finite parameters from $U$. In particular $U$ contains $0$, each finite von Neumann ordinal, and $\omega$.
+
+Let
+\[
+ D=\Def(H)=\{E\subseteq H:E=\{x\in H:(H,\in)\models\varphi(x,\vec p)\}
+ \text{ for some }\Lone\text{-formula }\varphi,\ \vec p\in H^{<\omega}\}.\tag{7.2}\label{eq:D}
+\]
+This is a set: the structure $(H,\in)$ is set-sized, so its satisfaction relation for first-order formulas is definable in the ambient metatheory. Write $\kappa=|H|$. There are at most $\kappa$ formula--parameter pairs, while the map $a\mapsto a$ from $H$ into $D$ is injective, since $a\subseteq H$ and $x\in a$ is first-language definable from $a$. Hence
+\[
+ |D|=|H|=\kappa>\aleph_0.\tag{7.3}
+\]
+Call $E\in D$ \emph{protected} if it has a first-language definition over $H$ with all parameters in $U$. Let $P\subseteq D$ be the family of protected extensions. This family is countable. Every $u\in U$ belongs to $P$, because $\{x\in H:x\in u\}=u$ is defined using the parameter $u$.
+
+\begin{lemma}[Small protected extensions]\label{lem:small}
+If $E\in P$ is countable, then $E\in U$. Thus a protected extension not belonging to $U$ is uncountable and is not a first extension of any object of $H$.
+\end{lemma}
+\begin{proof}
+A countable subset $E\subseteq H$ belongs to $H$. Suppose $E$ is defined by $\varphi(x,\vec u)$ with $\vec u\in U$. In $(H,\in)$ the formula
+\[
+ \forall x\,[x\in y\leftrightarrow\varphi(x,\vec u)]
+\]
+uniquely defines $y=E$. Thus $E\in\dcl^H(U)=U$. Conversely, a first extension of $a\in H$ is precisely $a$, which is countable.
+\end{proof}
+
+\subsection{Prescribing all protected extensions}
+For every $u\in U$ prescribe $F(u)=u$. This makes the whole of $U$ uniform in the eventual model. The countably many protected extensions $E\in P\setminus U$ are uncountable by Lemma~\ref{lem:small}. Enumerate these extensions and choose distinct representatives
+\[
+ r_E\in E\setminus\left(U\cup\{r_{E'}:E'\text{ chosen earlier}\}\right),\qquad F(r_E)=E.\tag{7.4}
+\]
+Such choices are possible because at each finite (indeed countable-initial) stage the forbidden set is countable, whereas $E$ is uncountable. These prescriptions are injective: the assigned right-hand extensions are distinct, and uncountable protected extensions cannot equal any $u\in U$.
+
+Let $B=U\cup\{r_E:E\in P\setminus U\}$. The prescribed partial function is a bijection $B\to P$. Both $B$ and $P$ are countable. Crucially, for every protected extension whose representative is outside $U$ the representative is a member of the extension itself:
+\[
+ a\in B\setminus U\quad\Longrightarrow\quad a\in F(a).\tag{7.5}
+\]
+
+\subsection{Completing the bijection without new fixed points}
+The instruction to ``complete a bijection and swap accidental fixed points'' hides a combinatorial obligation. The following lemma gives a precise completion and is also the approach implemented by the supplied Lean project.
+
+\begin{lemma}[Restricted Cantor--Bernstein]\label{lem:restricted-sb}
+Suppose $X,Y$ are equipotent infinite sets, $f:X\to Y$ is injective, and $R\subseteq X\times Y$ is an allowed-edge relation such that $R(x,f(x))$ for every $x$. Suppose in addition that for each $y\in Y$ at most one $x\in X$ fails $R(x,y)$. Then there is a bijection $e:X\to Y$ satisfying $R(x,e(x))$ for all $x$.
+\end{lemma}
+\begin{proof}
+Partition $X$ into disjoint subsets $X_0,X_1$ each equipotent to $Y$, and choose injections $g_i:Y\to X_i$ for $i=0,1$. For each $y$, at most one of $g_0(y),g_1(y)$ can be forbidden, since these values are different. Define $g(y)$ to be $g_0(y)$ if $R(g_0(y),y)$, and $g_1(y)$ otherwise. This $g:Y\to X$ is injective (the two ranges are disjoint and each $g_i$ is injective), and all its inverse edges are allowed.
+
+Apply the usual Cantor--Bernstein construction to $f:X\hookrightarrow Y$ and $g:Y\hookrightarrow X$. The resulting bijection chooses, for each $x\in X$, either $f(x)$ or $g^{-1}(x)$; both kinds of edge are allowed. Thus it respects $R$.
+\end{proof}
+
+Put $X=H\setminus B$ and $Y=D\setminus P$. Since $B$ and $P$ are countable and $\kappa$ is uncountable, $|X|=|Y|=\kappa$. For any $a\in X$, the singleton $\{a\}$ is a definable subset of $H$ and is \emph{not} protected: if a protected formula defined $\{a\}$, it would uniquely define $a$ from parameters in $U$, contrary to $a\notin U$. Thus
+\[
+ f:X\longrightarrow Y,\qquad f(a)=\{a\}
+\]
+is an injection. Declare $(a,E)$ allowed when $a\neq E$ as ordinary sets. Foundation gives $a\neq\{a\}$, so all edges of $f$ are allowed. For a fixed $E$, at most one $a$ can satisfy $a=E$. Lemma~\ref{lem:restricted-sb} gives a bijection $e:X\to Y$ with $e(a)\neq a$.
+
+Combine $e$ with the prescriptions on $B$. This yields a bijection
+\[
+ \boxed{F:H\overset{\sim}{\longrightarrow}D}
+\quad\text{with}\quad
+ \boxed{F(a)=a\ \Longleftrightarrow\ a\in U},\tag{7.6}\label{eq:F}
+\]
+and the additional protected-extension property
+\[
+ \boxed{F(a)\in P\ \land\ a\notin U\quad\Longrightarrow\quad a\in F(a).}\tag{7.7}\label{eq:protected}
+\]
+The equality $F(a)=a$ compares two \emph{ambient subsets of $H$}. It is precisely the desired fixed-point condition for the eventual membership relations.
+
+\subsection{The two memberships and verification of every axiom}
+For all $x,a\in H$ define
+\[
+ \boxed{x\memone a\iff x\in a,\qquad x\memtwo a\iff x\in F(a).}\tag{7.8}\label{eq:mem}
+\]
+Set $\mathcal M=(H,\in_1,\in_2)$. From transitivity of $H$ and \eqref{eq:F},
+\[
+ U^{\mathcal M}(a)\iff E_1(a)=E_2(a)\iff a=F(a)\iff a\in U.\tag{7.9}\label{eq:unif}
+\]
+We now check the exact five groups from Section~2, as well as $\mathrm{TI}_1$.
+
+\begin{enumerate}[label=\textbf{(\arabic*)},leftmargin=.9cm]
+\item \textbf{First Extensionality.} Every $a\in H$ is a subset of $H$, so its first extension is exactly $a$. Two identical first extensions are therefore equal as ambient sets.
+
+\item \textbf{Second Extensionality.} Equality of the second extensions of $a,b$ is $F(a)=F(b)$. Injectivity of $F$ gives $a=b$.
+
+\item \textbf{All comprehension instances.} Fix an arbitrary $\Lone$-formula $\varphi(x,\vec p)$ and any tuple $\vec p\in H$. Its interpretation over $(H,\in)$ defines $E_{\varphi,\vec p}\in D$. Surjectivity of $F$ supplies $a\in H$ with $F(a)=E_{\varphi,\vec p}$, giving $\forall x\,[x\memtwo a\leftrightarrow\varphi(x,\vec p)]$. No uniformity restriction on the parameters is used.
+
+\item \textbf{All guarded-uniformity instances.} Suppose that all parameters $p_j$ are uniform, $a$ represents the requested second extension $E$, and $a\notmemtwo a$. By \eqref{eq:unif}, every $p_j\in U$, hence $E\in P$. If $a\notin U$, property \eqref{eq:protected} yields $a\in F(a)=E$, contradicting $a\notmemtwo a$. Hence $a\in U$, and \eqref{eq:unif} makes $a$ uniform.
+
+\item \textbf{All relational natural-induction instances.} The unique first-empty object is $0=\varnothing$. The first successor is the ordinary $a\mapsto a\cup\{a\}$. The object $\omega\in H$ is first-inductive and contains precisely the standard finite ordinals. If $N_0(a)$ holds, apply its definition to $t=\omega$ to get $a\in\omega$; conversely ordinary induction shows that every first-inductive object in $H$ contains each $n\in\omega$. Hence
+\[
+  \mathcal M\models N_0(a)\iff a\in\omega.
+\]
+For an arbitrary formula $\psi$ of the \emph{full} language and arbitrary parameters in $H$, its truth on the standard numbers is an ordinary metatheoretic predicate. The hypothesis of (B5) gives its base and successor step; ordinary induction establishes every required instance. Nothing about $\psi$ being first-language is assumed.
+
+\item \textbf{Every instance of $\mathrm{TI}_1$.} First membership is actual membership on a transitive subset of the well-founded ambient universe. If a full-language formula $\psi(a,\vec p)$ were progressive along $\in_1$ but failed anywhere in $H$, the (set-sized) class of counterexamples inside $H$ would have an $\in$-minimal element, contradicting progressiveness. Consequently first-membership set induction holds even for formulas mentioning $\in_2$.
+\end{enumerate}
+
+\begin{theorem}[Direct model and relative consistency]\label{thm:main}
+In ZFC there is a single model $\mathcal M=(H_{\omega_1},\in_1,\in_2)$ of every axiom of $\B+\mathrm{TI}_1$, with first membership equal to ordinary membership and with uniform objects exactly the countable set $U$ of \eqref{eq:U}. Externally,
+\[
+ \boxed{\Con(\mathrm{ZF})\ \Longrightarrow\ \Con(\B+\mathrm{TI}_1)\ \Longrightarrow\ \Con(\B).}
+\]
+\end{theorem}
+\begin{proof}
+The model assertion is the result of the six checks above. By G\"odel's constructibility theorem, the constructible universe $L$ of any model of ZF satisfies ZFC. The construction just given can be performed inside that $L$ and proves satisfaction of each specified DEST axiom instance. Standard soundness and completeness yield the displayed external consistency implication. This is not a claim that ZF proves its own consistency.
+\end{proof}
+
+\begin{remark}[What the direct proof simplifies]
+The direct proof dispenses with finite-fragment reflection, internal-countability, and powerset-free back-and-forth \emph{for establishing the ZF consistency bound}. It cannot by itself start from an arbitrary Henkin model of $\Ztwo$ and therefore does not supersede Theorem~
+ef{thm:upper}. The exact result of Theorem~
+ef{thm:exact} remains based on the separate construction of Section~
+ef{sec:weak}.
+\end{remark}
+
+\section{Adding uniform subsethood: an internal Zermelo universe}\label{sec:US}
+This section concerns $\B^+=\B+\mathrm{US}_1$ in an \emph{arbitrary} model of that theory. It does not assume that the particular model of Section~\ref{sec:HC} satisfies $\mathrm{US}_1$.
+
+\subsection{Uniform powersets and well-founded stages}
+An object $t$ is \emph{first-transitive} if $\Tr(t)$ holds. It is \emph{well-founded on its first members} if each represented nonempty first subset of $t$ has a first-membership-minimal element. More explicitly, this is
+\[
+ \forall d\,\bigl[(d\subone t\land\exists x\,x\memone d)
+ \to\exists x\,(x\memone d\land\forall y\,(y\memone d\to y\notmemone x))\bigr].
+\]
+An object $a$ is \emph{hereditarily uniform} if $U(a)$ and there exists a first-transitive $t$ with $a\subone t$ and with every first member of $t$ uniform.
+
+\begin{lemma}[Uniform first powersets]\label{lem:power}
+In $\B^+$, every uniform object $a$ has a unique uniform object $\Pow(a)$ with uniform first members such that
+\[
+ x\memone\Pow(a)\quad\Longleftrightarrow\quad x\subone a.
+\]
+If $a$ is first-transitive and well-founded on its first members, then so is $\Pow(a)$.
+\end{lemma}
+\begin{proof}
+By $\mathrm{US}_1$, every represented first subset $x\subone a$ is uniform. Apply Lemma~\ref{lem:uniform-collection} to the first-language formula $x\subone a$; it yields the claimed power object and uniqueness.
+
+For transitivity, if $y\memone x\memone\Pow(a)$, then $y\memone a$. Since $a$ is transitive, $y\subone a$, so $y\memone\Pow(a)$. For well-foundedness, let $d\subone\Pow(a)$ be nonempty. If $d$ meets $a$, its represented intersection with $a$ is uniform (all parameters and values are uniform); a minimal member of this intersection is also minimal in $d$, because every first member of that member lies in $a$. If $d$ is disjoint from $a$, every $x\memone d$ is already minimal in $d$, since $x\subone a$. This proves the assertion without assuming full first-membership set induction.
+\end{proof}
+
+The derived $\omega$ is first-transitive, has uniform members, and is well-founded on its members. Indeed, the usual induction argument excludes a nonempty represented subset of $\omega$ without a least number, using (B5) with that subset as a parameter.
+
+\subsection{Internal stages and their union}
+For each \emph{internal} natural number $n$, construct a stage $A_n$ with
+\[
+ A_0=\omega,\qquad A_{S(n)}=\Pow(A_n).\tag{8.1}\label{eq:stages}
+\]
+These symbols abbreviate a first-language graph formula, not an appeal to a prior Replacement axiom. In detail, let $\operatorname{Stage}(n,a)$ assert the existence of a first-member graph on the number indices through $n$, with value $\omega$ at zero and with transitions satisfying the first-language formula
+\[
+ \operatorname{Power}(v,w)\quad:\Longleftrightarrow\quad
+ \forall y\,[y\memone w\leftrightarrow y\subone v].
+\]
+The graph is coded by first Kuratowski pairs. By induction on the index, one builds a graph through zero and extends a graph through $n$ by adjoining the pair with index $S(n)$ and value $\Pow(A_n)$. Lemma~\ref{lem:uniform-collection} supplies the graph extensions because the stage values, number indices, and their pair codes are uniform. The induction invariant can require the graph, its entries, each stage value, and its members to be uniform. First Extensionality makes the power value unique and therefore makes all candidate histories agree at common indices. This gives existence and uniqueness for \emph{all internal} $n$.
+
+Using Lemma~\ref{lem:power}, internal induction also shows that each stage is uniform, first-transitive, well-founded on its first members, and has only uniform members. Since $A_n\subone\Pow(A_n)$ for transitive $A_n$, the stages are nested.
+
+Consider the first-language property
+\[
+ \Theta(x)\quad:\Longleftrightarrow\quad
+ \exists n\,\exists a\,[n\memone\omega\land\operatorname{Stage}(n,a)\land x\memone a].
+\]
+All its realizations are uniform, and its needed parameters (in particular $\omega$) are uniform. Thus Lemma~\ref{lem:uniform-collection} gives one uniform object $W$ with
+\[
+ x\memone W\quad\Longleftrightarrow\quad\Theta(x),\qquad
+ \text{abbreviated}\quad W=\bigcup_{n\memone\omega}A_n.\tag{8.2}\label{eq:W}
+\]
+The union sign is \emph{definitional shorthand}; no unrestricted Replacement or Union axiom has been invoked to form a set of all stages. Transitivity and nestedness of the stages give transitivity of $W$ and uniformity of every first member of $W$. Each stage belongs to $W$, because $A_n\subone A_n$ implies $A_n\memone A_{S(n)}$. In particular $\omega\memone W$. The following closure fact will be used repeatedly:
+\[
+ a\memone W\ \land\ b\subone a\quad\Longrightarrow\quad b\memone W.\tag{8.3}\label{eq:closureW}
+\]
+Indeed, if $a\memone A_n$, transitivity gives $b\subone A_n$ and hence $b\memone A_{S(n)}\subone W$.
+
+\begin{theorem}[A uniform Zermelo domain]\label{thm:zermelo}
+In every model of $\B+\mathrm{US}_1$ there exists a single hereditarily uniform, first-transitive object $W$ such that the structure on its first members, with membership $\in_1$, satisfies all axioms of Zermelo set theory with Foundation and Infinity, full Separation, and without Choice or Replacement. In particular, the construction does not require $\mathrm{TI}_1$.
+\end{theorem}
+\begin{proof}
+Use the object $W$ constructed above, with the domain $\{a:a\memone W\}$ and first membership restricted to it. Because $W$ is first-transitive, every first member of an object in the domain is again in the domain, so the relativized first membership is extensional by (B1). The first-empty object $0$ belongs to $W$ and witnesses Empty Set; $\omega\memone W$ witnesses Infinity.
+
+\emph{Pairing:} if $a,b\memone W$, their uniformly constructed unordered pair $p$ exists by Lemma~\ref{lem:uniform-collection}. There is a common stage $A_n$ containing $a,b$, so $p\subone A_n$ and $p\memone A_{S(n)}\subone W$.
+
+\emph{Union:} if $a\memone W$ and $a\memone A_n$, first transitivity shows that every member of a member of $a$ lies in $A_n$ and is uniform. Lemma~\ref{lem:uniform-collection} applied to $\exists y\,(y\memone a\land x\memone y)$ gives a uniform union object $b\subone A_n$. Then $b\memone W$ by \eqref{eq:closureW}.
+
+\emph{Power Set:} for $a\memone A_n$, Lemma~\ref{lem:power} yields $p=\Pow(a)$. Every first member $b$ of $p$ is a subset of $a$, hence a subset of $A_n$; therefore $p\subone A_{S(n)}$ and $p\memone A_{S(S(n))}\subone W$. Transitivity and closure \eqref{eq:closureW} show that subsethood inside the $W$-structure agrees with represented first-subsethood, so this is its full internal powerset.
+
+\emph{Foundation:} if $a\memone W$ is nonempty, choose $n$ with $a\memone A_n$. Transitivity gives $a\subone A_n$. Since $A_n$ is well-founded on its members, $a$ has a first-member-minimal element; this element lies in $W$.
+
+\emph{Full Separation:} fix an arbitrary formula $\theta(x,\vec p)$ of pure first-order set theory and parameters $a,\vec p\memone W$. Relativize all quantifiers in $\theta$ to $W$ and translate membership by $\in_1$, obtaining an $\Lone$-formula $\theta^W(x,\vec p,W)$. All parameters $a,\vec p,W$ are uniform, and every realization of
+\[
+ x\memone a\ \land\ \theta^W(x,\vec p,W)
+\]
+is uniform, since $a\memone W$ and $W$ has uniform members. Lemma~\ref{lem:uniform-collection} supplies its uniform representative $b$. As $b\subone a$, condition \eqref{eq:closureW} puts $b$ in $W$. Ordinary induction on the syntax of the fixed formula confirms that $\theta^W$ expresses precisely truth in the $W$-structure. This establishes \emph{every} instance of full first-order Separation, not only bounded instances.
+
+Finally $U(W)$ and first transitivity of $W$ with uniform first members witness hereditary uniformity of $W$ itself.
+\end{proof}
+
+\section{The separate ZF bound with uniform subsethood}\label{sec:USbound}
+The direct model of Section~\ref{sec:HC} was chosen so that the uniform objects form a \emph{definability hull}; there is no general reason for this hull to contain every represented first subset of each of its members. Thus the preceding theorem does not justify asserting that the same $H_{\omega_1}$ model satisfies $\mathrm{US}_1$. To retain the additional consistency conclusion of the earlier manuscript, one needs a distinct argument.
+
+\begin{theorem}[Uniform-subset extension]\label{thm:UScons}
+Externally,
+\[
+ \Con(\mathrm{ZF})\quad\Longrightarrow\quad
+ \Con(\B+\mathrm{US}_1+\mathrm{TI}_1).
+\]
+\end{theorem}
+\begin{proof}
+We describe the finite-fragment rank construction, which is separate from the new direct proof. Work in ZFC and fix an arbitrary finite fragment of the theory. Let $Q$ be the finite family of first-language defining formulas occurring in its comprehension and guarded-uniformity instances. Enlarge the finite family of formulas to be reflected by their relevant subformulas, existence-of-witness tests, and tests asking whether a definable class has an exact first extension.
+
+By finite L\'evy--Montague reflection choose sufficiently separated limit ordinals $\omega<\alpha<\beta$ so that $V_\alpha$ and $V_\beta$ agree on this prescribed family with parameters from $V_\alpha$. Let $M$ be a countable elementary substructure of the expanded set structure $(V_\beta,\in,V_\alpha)$ containing $\omega$, and put
+\[
+ U=M\cap V_\alpha,\qquad E(a)=\{x\in M:x\in a\},\qquad D=\Def(M).
+\]
+By elementary Extensionality, $a\mapsto E(a)$ is injective. The family $D$ of subsets of $M$ definable with parameters from $M$ is countable and contains the traces $E(a)$ and all singletons of members of $M$. Prescribe $F(a)=E(a)$ for $a\in U$. Call an extension protected if it is defined over $M$ by a formula from $Q$ with parameters in $U$.
+
+The chosen reflection conditions give the following key properties. If a protected extension has any representative of the form $E(a)$ with $a\in M$, it has one with $a\in U$, by reflection of the representative formula and elementarity of the expanded structure. Otherwise the corresponding definable class in $V_\beta$ has unbounded rank below $\beta$ (a bounded-rank class would be a set of $V_\beta$ and hence have a representative). Elementarity therefore supplies, for every finite forbidden set, fresh points in the protected extension outside $U$. Further, $M\setminus U$ has arbitrarily many unused points, and every singleton $\{a\}$ for $a\in M\setminus U$ is unprotected: a protected singleton would yield its unique element in $U$ by positive-witness reflection.
+
+A countable back-and-forth now completes the prescribed matches to a bijection $F:M\to D$. At a left-to-right step use a fresh unprotected singleton output, avoiding the point's own first trace. At a right-to-left step, if the requested extension is protected and not already fixed, use a fresh member of that extension outside $U$; for an unprotected extension use any fresh outside point. In each case also avoid the at most one point whose first trace equals that output. The preceding infinitude facts ensure every step. The resulting $F$ satisfies
+\[
+ F(a)=E(a)\iff a\in U,
+\quad\text{and}\quad
+ F(a)\text{ protected},\ a\notin U\ \Rightarrow\ a\in F(a).
+\]
+Define $x\in_1 a$ by the inherited membership on $M$ and $x\in_2 a$ by $x\in F(a)$. Both extensionalities hold; surjectivity supplies every requested comprehension instance; the protected-extension property gives all requested uniformity instances, just as in Section~\ref{sec:HC}.
+
+For $\mathrm{US}_1$, suppose $a\in U$ and $E(b)\subseteq E(a)$. By elementarity, $V_\beta\models b\subseteq a$; because $a\in V_\alpha$ and $\alpha$ is limit, $b\in V_\alpha$. Thus $b\in U$. The inherited first membership is externally well-founded, so every $\mathrm{TI}_1$ instance holds. The first natural numbers are the ordinary finite ordinals, with $\omega\in M$, giving every relational natural-induction instance, including formulas using the second membership. Hence the fixed finite fragment has a model.
+
+By external first-order compactness, the full theory has a model if ZFC is consistent. Finally carry out the fixed-fragment construction in the constructible universe of a ZF model. This gives the stated external implication from $\Con(\mathrm{ZF})$.
+\end{proof}
+
+\begin{remark}
+Theorems~\ref{thm:zermelo} and \ref{thm:UScons} have different logical roles. The first is an \emph{internal} theorem of $\B+\mathrm{US}_1$ constructing a represented Zermelo domain. The second is an \emph{external} relative-consistency argument for that stronger theory. Neither is proved by the unmodified definability-hull model of Section~\ref{sec:HC}.
+\end{remark}
+
+\section{Formalization and verification boundary}\label{sec:lean}
+The two consistency arguments correspond to \emph{different Lean developments} and must not be conflated. The standalone archive \texttt{Simple-double-extension-main(1).zip} supplied with this revision contains the direct $H_{\omega_1}$ model. The original consistency manuscript describes a separate, larger formalization of the powerset-free finite-fragment construction and the conditional $\Ztwo$ comparison. The original paper's source and verification logs for that larger development were \emph{not} supplied in the standalone HC archive; its claims are reported here as documentary evidence, not independently rerun.
+
+\subsection{Direct model: supplied standalone source}
+The HC archive has actual indexed first-order formula syntax, both semantic and closed-sentence DEST specifications, and a first-order proof calculus with soundness. Its files \path{DEST/HCDefinitions.lean}, \path{DEST/HCDomain.lean}, \path{DEST/HCMatching.lean} and \path{DEST/HCModel.lean} encode the definability hull, the reservoir, the protected assignment and the restricted Cantor--Bernstein completion. The central declared endpoints are:
+\begin{center}
+\small
+\begin{tabular}{@{}p{.40\linewidth}p{.52\linewidth}@{}}
+\toprule
+\textbf{Lean declaration} & \textbf{Mathematical content}\\
+\midrule
+\texttt{extension\_assignment} & A bijection from the HC carrier to the definable-extension reservoir, with its fixed-point and protected self-membership conditions.\\
+\texttt{HC\_model} and \texttt{HC\_satisfiesTI} & One model of the original DEST schemes and full first-membership set induction.\\
+\texttt{HC\_consistentTI} & Absence of a derivation of falsity in the archive's specified reference calculus.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The archive's \texttt{README.md} records Lean~4.36.0, mathlib at revision \texttt{fc4f59e577fe} (full hash in the repository), a trust-zero build, five verification locks and semantic audits S1--S7. That is a \emph{recorded} status; no new independent Lean build or checker replay has been performed for this manuscript revision. The external metamathematical step from ZFC to the ZF consistency implication via $L$ is not separately formalized as a ZF proof transformation in this standalone archive.
+
+\subsection{Original sharp-strength formalization: conditional external inputs}
+The original \texttt{DEST\_Consistency(5).pdf} reports the following Lean correspondence for the stronger comparison:
+\begin{center}
+\small
+\begin{tabular}{@{}p{.46\linewidth}p{.46\linewidth}@{}}
+\toprule
+\textbf{Reported declaration} & \textbf{Scope in the original manuscript}\\
+\midrule
+\texttt{DESTExact.parameter\_free\_from\_original} & The internal parameter-free second-order arithmetic interpretation.\\
+\texttt{DESTSet.finite\_fragment\_inside} & An internally set-coded finite-fragment DEST model under the stated weak-set resources.\\
+\texttt{DESTSet.first\_sentence\_of\_}\newline\texttt{internal\_model} & Preservation of a specified first-language sentence through the model construction.\\
+\texttt{DESTSet.reference\_model\_}\newline\texttt{from\_set\_model} & Compactness assembly of a full model from finite fragments.\\
+\texttt{DESTExact.z2\_equiconsistency} & A \emph{conditional} equivalence of Henkin model-existence predicates.\\
+\texttt{DESTRank.exists\_SU\_TI\_model} & Ambient semantic existence of a uniform-subset model.\\
+\texttt{DESTOriginal.exists\_}\newline\texttt{hereditarily\_uniform\_Z\_model} & The represented, transitive Zermelo domain and all instances of semantic Separation.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The precise conditional claim of the earlier \texttt{DESTExact.z2\_equiconsistency} theorem has the form
+\begin{equation}\label{eq:leanconditional}
+\begin{aligned}
+ &\mathsf{FriedmanRestriction}\land\mathsf{ConstructibleInterpretation}\\
+ &\qquad\Longrightarrow\quad
+ \bigl(\mathsf{Sat}(\Ztwo)\leftrightarrow\mathsf{Sat}(\B)\bigr)\\
+ &\hspace{3em}\land\quad
+ \bigl(\mathsf{Sat}(\Ztwo)\leftrightarrow\mathsf{Sat}(\T)\bigr).
+\end{aligned}
+\end{equation}
+The two named inputs are explicit hypotheses rather than checker-admitted axioms: the first is the Friedman restriction of the set sort without changing numbers, and the second is the interpreted weak set model with its cofinal-reflection and internal-countability resources. The manuscript identifies published results intended to discharge these hypotheses \emph{mathematically}. The stronger number-preserving equivalence of arithmetic consequences in Theorem~\ref{thm:exact} is a paper-level argument and is not automatically the exact statement of \eqref{eq:leanconditional}.
+
+The earlier manuscript records successful ordinary kernel and axiom checks, semantic audits S1--S7, three focused audits, Comparator checks and further independent proof replays, while labeling the exact Henkin comparison a \emph{conditional pass}. These are historical records in that document; they have not been re-executed here. Neither the standalone HC source nor that recorded status is evidence of an unconditional machine-checked formalization of the published Friedman and Kanovei--Lyubetsky theorems.
+
+\section{Conclusion}
+The distinction between the two memberships makes unrestricted first-\emph{language} comprehension consistent with first-level extensionality: definable extensions are represented at a second, independently extensional level, and the guarded uniformity scheme forces agreement only when its precise antecedent is met. Relational induction then derives Infinity and a uniform first-natural domain. Its arithmetic supports a parameter-free impredicative interpretation of second-order arithmetic, and Friedman's restriction theorem yields the arithmetic lower bound.
+
+For the sharp converse, the powerset-free interpretation of Kanovei and Lyubetsky supplies the weak set resources needed to construct internal models of every finite DEST fragment. Reflection, requested-extension collection, and an internally coded back-and-forth preserve the first-language arithmetic. External compactness and number preservation give the exact comparison $\Con(\Ztwo)\leftrightarrow\Con(\B)\leftrightarrow\Con(\B+\mathrm{TI}_1)$, and equality of first-order arithmetic consequences under the displayed translation.
+
+Independently, the $H_{\omega_1}$ construction supplies an especially transparent \emph{single} model of $\B+\mathrm{TI}_1$. Its countable definability hull specifies exactly the uniform objects; unrepresented protected extensions receive self-member representatives, and the remaining bijection is completed without unwanted fixed points. This proves the ZF upper bound directly but is not used in place of the sharper $\Ztwo$ reduction. After uniform subsethood, internal powerset stages provide a hereditarily uniform Zermelo domain, while a separate rank-reflection argument supplies the relative-consistency upper bound for that extension.
+
+The mathematical proofs and their external published dependencies are distinguished from the available Lean evidence. The direct model is present in the supplied standalone source; the old exact-strength formalization is documented by the original manuscript and has explicit external premises. The two proofs may therefore be presented together without overstating either their relative strength or their present machine-verification status.
+
+\begin{thebibliography}{9}
+\bibitem{Friedman1981} H.~Friedman, ``On the necessary use of abstract set theory,'' \emph{Advances in Mathematics} \textbf{41} (1981), 209--280. \href{https://doi.org/10.1016/0001-8708(81)90021-9}{doi:10.1016/0001-8708(81)90021-9}.
+\bibitem{Gitman2024} V.~Gitman, ``Parameter-free schemes in second-order arithmetic,'' \emph{Journal of Symbolic Logic}, published online 2024. \href{https://doi.org/10.1017/jsl.2024.81}{doi:10.1017/jsl.2024.81}.
+\bibitem{Simpson2009} S.~G.~Simpson, \emph{Subsystems of Second Order Arithmetic}, 2nd ed., Cambridge University Press and Association for Symbolic Logic, 2009, Chapter VII.
+\bibitem{Kanovei2025} V.~Kanovei and V.~Lyubetsky, ``Notes on the equiconsistency of ZFC without the Power Set axiom and second-order arithmetic,'' \emph{Axioms} \textbf{14} (2025), 865; expanded preprint arXiv:2507.11643v4.
+\bibitem{Kanovei2026} V.~Kanovei and V.~Lyubetsky, ``Constructibility in the Simpson set theory without the local countability axiom,'' \emph{Mathematics} \textbf{14} (2026), 1499.
+\bibitem{Jech2003} T.~Jech, \emph{Set Theory: The Third Millennium Edition, Revised and Expanded}, Springer, 2003.
+\bibitem{Enderton2001} H.~B.~Enderton, \emph{A Mathematical Introduction to Logic}, 2nd ed., Academic Press, 2001.
+\bibitem{Lean2021} L.~de Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Automated Deduction---CADE 28}, LNCS 12699, Springer, 2021, 625--635.
+\bibitem{Mathlib2020} The mathlib Community, ``The Lean mathematical library,'' in \emph{CPP 2020}, ACM, 2020, 367--381.
+\end{thebibliography}
+\end{document}
